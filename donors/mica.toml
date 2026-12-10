@@ -1,0 +1,15 @@
+# Alternate donor — Dell XPS Googlebook ("mica", Snapdragon X Elite X1E)
+# Proven base for the nabu, TB710FU, gaokun3 and Surface Pro X ports.
+# ARMv8-baseline userspace (runs on SM8150/Cortex-A76 in the nabu port).
+# Older pinned build 16471258 (sha256 in skylartaylor/gbos-vm lib.sh) also works.
+board = "mica"
+description = "Dell XPS Googlebook recovery (mica), Android 17 desktop"
+build_id = "16833189"
+version = "CL3B.260622.286.R2"
+url = "https://dl.google.com/device/recovery/mica-user/16833189/recovery.zip"
+zip_sha256 = ""
+# Known-good older pin (gbos-vm fetch.sh), if .286 download layout differs:
+# build_id = "16471258", url = "https://dl.google.com/device/recovery/mica-user/16471258/recovery.zip"
+# zip_sha256 = "cb68dd6dbd73e568cfeecca0cbd4ceb23338640814dc3ee52aba5507e5a645d7"
+partitions = ["system", "system_ext", "product", "vendor", "vendor_dlkm", "system_dlkm"]
+notes = "Used for the Phase 1 vendor-graft build (its system partitions are the reference on nabu/t870-class ports)."

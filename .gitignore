@@ -1,0 +1,21 @@
+# Build inputs/outputs — never commit Google/Xiaomi images or signatures
+work/
+dist/
+downloads/
+*.img
+*.img.gz
+*.zip
+*.tar
+*.tar.gz
+*.raw
+*.erofs
+__pycache__/
+*.pyc
+# Signing keys stay local, forever
+keys/
+*.pem
+*.pk8
+*.x509
+avbkey*
+# Local donor manifests with machine-specific paths
+donors/*.local.toml

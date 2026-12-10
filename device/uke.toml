@@ -1,0 +1,37 @@
+# Xiaomi Pad 7 / POCO Pad X1 — codename "uke"
+# Sources: Xiaomi-pad7-dev/android_device_xiaomi_uke BoardConfig.mk (lineage-24.0),
+# MCC45TR/uke-linux README (mainline status table), GSMArena specs.
+codename = "uke"
+soc = "SM7675"
+soc_name = "Snapdragon 7+ Gen 3"
+cpu = "1x Cortex-X4 @ 2.8 GHz + 3x Cortex-A720 @ 2.6 GHz + 4x Cortex-A520 @ 1.9 GHz"
+gpu = "Adreno 732"
+display = "3200x2136, 11.2 inch, 144 Hz, DSC (O82 panel)"
+stock_density_dpi = 345
+desktop_density_dpi = 300
+
+# Stock / LineageOS kernel: GKI, kernel/xiaomi/sm8635, 6.1.182 (android14-6.1 class)
+kernel_source = "kernel/xiaomi/sm8635"
+kernel_version_stock = "6.1.182"
+boot_header_version = 4        # separate init_boot (GKI generic kernel image format)
+uses_generic_kernel_image = true
+
+[partitions]
+boot = 100663296
+init_boot = 8388608
+vendor_boot = 100663296
+dtbo = 20971520
+recovery = 104857600
+super = 11274289152            # 10.5 GiB, group: qti_dynamic_partitions
+dynamic = ["odm", "product", "system", "system_dlkm", "system_ext", "vendor", "vendor_dlkm"]
+
+# Vendor VINTF manifest target-level is 8 — matches the mica/quartz framework
+# compatibility level (Android 17), which is what makes the graft possible.
+vendor_target_level = 8
+
+[inputs]
+# BYO inputs for Phase 1 (vendor graft). Never committed.
+stock_firmware = "fastboot ROM for uke (vendor/odm/vendor_boot/dtbo/boot/init_boot)"
+lineage_tree = "https://github.com/Xiaomi-pad7-dev/android_device_xiaomi_uke (lineage-24.0, no official builds yet)"
+orangefox = "MCC45TR/orangefox_device_xiaomi_uke (install/recovery path)"
+mainline_kernel = "MCC45TR/senemos-uke-kernel-mainline (7.3.x, Fedora) — driver reference for the nabu-style fallback route"

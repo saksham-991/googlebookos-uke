@@ -1,0 +1,15 @@
+# Primary donor — HP Googlebook 14 ("quartz", platform hamoa / Snapdragon X Elite class)
+# Baseline ARMv8-A userspace: no unconditional SVE, no PAC authenticated branches in the
+# core binaries scanned by AluminumDSU. This is why quartz is the DSU donor: it runs on
+# CPUs without SVE/PAC (and therefore also on uke's Kryo cores).
+board = "quartz"
+description = "HP Googlebook 14 recovery (hamoa), Android 17 / SDK 37.1 desktop"
+build_id = "16560795"
+version = "CL3B.260622.276.R2"
+url = "https://dl.google.com/device/recovery/quartz-user/16560795/recovery.zip"
+# Pin after first verified download: python3 scripts/fetch_donor.py --donor quartz
+# prints the sha256; record it here and in the release notes. Never commit the image.
+zip_sha256 = ""
+partitions = ["system", "system_ext", "product", "vendor"]
+onboard_packaging = "erofs system/system_ext/product; GPT recovery image"
+notes = "DesktopServicesOverlay must be removed for non-Googlebook hardware (system_server deadlock). See docs/DSU.md."

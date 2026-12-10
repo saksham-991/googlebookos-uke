@@ -1,0 +1,18 @@
+diff --git a/fsck/main.c b/fsck/main.c
+index b2d8f1a..f39c937 100644
+--- a/fsck/main.c
++++ b/fsck/main.c
+@@ -503,9 +503,10 @@ static int erofsfsck_dump_xattrs(struct erofs_inode *inode)
+ 
+ 		}
+ 		if (ret) {
+-			erofs_err("failed to set xattr `%s` @ nid %llu because of `%s`",
+-				  key, inode->nid | 0ULL, erofs_strerror(ret));
+-			break;
++			erofs_warn("ignoring failed xattr `%s` @ nid %llu because of `%s`",
++				   key, inode->nid | 0ULL, erofs_strerror(ret));
++			ret = 0;
++			continue;
+ 		}
+ 	}
+ out:
