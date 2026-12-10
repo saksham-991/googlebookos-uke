@@ -3,7 +3,7 @@
 Port of Google's **Googlebook OS** (codename *Aluminium OS*, Android 17 desktop) to the
 **Xiaomi Pad 7 / POCO Pad X1** (`uke`, Snapdragon 7+ Gen 3 / SM7675, ARM64).
 
-> Experimental hobby project. Not affiliated with Google, Dell, HP or Xiaomi.
+> Experimental project. Not affiliated with Google, Dell, HP or Xiaomi.
 > Googlebook OS is proprietary Google software: this repository contains only build
 > scripts, patches and documentation. Donor images are downloaded from Google at
 > build time on your own machine and are never committed here.
