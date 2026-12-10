@@ -127,21 +127,32 @@ def strip_virtual_machine_hals(xml_text):
     return '<?xml version="1.0" encoding="utf-8"?>\n' + body + "\n", removed
 
 
-def copy_tree_app(src: Path, dst: Path):
-    """Copy preserving mode/owner links but NOT SELinux labels on the way in.
+def copy_tree_app(src: Path, dst: Path, skip=()):
+    """Copy preserving modes and symlinks but NOT SELinux labels on the way in.
 
-    Directories are made with mkdir (writable label), files are copied with
-    cp --no-preserve=xattr; labels are re-applied by apply_metadata.py only
-    after every edit is finished. On Android, a root-owned directory labelled
-    system_file inside /data cannot be unlinked even by root (EROFS)."""
+    Directories are made with mkdir (writable label), files with cp
+    --no-preserve=xattr; labels are re-applied only after all edits are done.
+    """
     import stat as _stat
+    if dst.is_symlink():
+        dst.unlink()
     dst.mkdir(parents=True, exist_ok=True)
     for base, dirs, files in os.walk(src, followlinks=False):
         rel = Path(base).relative_to(src)
         target_dir = dst / rel
         target_dir.mkdir(parents=True, exist_ok=True)
-        for name in dirs:
-            (target_dir / name).mkdir(parents=True, exist_ok=True)
+        for name in list(dirs):
+            s = Path(base) / name
+            if rel == Path(".") and name in skip:
+                dirs.remove(name)
+                continue
+            if s.is_symlink():
+                if (target_dir / name).exists() or (target_dir / name).is_symlink():
+                    (target_dir / name).unlink()
+                os.symlink(os.readlink(s), target_dir / name)
+                dirs.remove(name)
+            else:
+                (target_dir / name).mkdir(parents=True, exist_ok=True)
         for name in files:
             s = Path(base) / name
             d = target_dir / name
@@ -154,7 +165,6 @@ def copy_tree_app(src: Path, dst: Path):
                 st = s.lstat()
                 os.chmod(d, _stat.S_IMODE(st.st_mode))
                 os.utime(d, (st.st_atime, st.st_mtime), follow_symlinks=False)
-    # top-level symlinks are handled by the caller
 
 
 def main():
@@ -192,15 +202,16 @@ def main():
                 if label:
                     label_map[dest_rel] = label.rstrip(b"\x00").decode(errors="replace")
 
-    copy_tree_app(Path(args.donor_system), sysroot)
-    for stub in ("system_ext", "product"):
-        p = sysroot / stub
-        if p.is_dir() and not p.is_symlink() and not any(p.iterdir()):
-            p.rmdir()
+    # Donor system partition root IS the GSI image root; its `system/` subdir
+    # holds the real files and root entries like `etc -> /system/etc` are links.
+    copy_tree_app(Path(args.donor_system), out, skip=("product", "system_ext"))
     copy_tree_app(Path(args.donor_system_ext), sysroot / "system_ext")
     copy_tree_app(Path(args.donor_product), sysroot / "product")
-    os.symlink("/system/product", out / "product")
-    os.symlink("/system/system_ext", out / "system_ext")
+    for link in ("product", "system_ext"):
+        p = out / link
+        if p.exists() or p.is_symlink():
+            p.unlink()
+        os.symlink(f"/system/{link}", p)
     changes += [dict(action="add", path="product", reason="GSI symlink"),
                 dict(action="add", path="system_ext", reason="GSI symlink")]
 
@@ -227,6 +238,7 @@ def main():
     # Use the tablet's generic compatibility matrix (donor's describes Google hardware)
     if args.uke_vintf_copy:
         target = sysroot / "etc/vintf/compatibility_matrix.device.xml"
+        target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(args.uke_vintf_copy, target)
         os.chmod(target, 0o644)
         changes.append(dict(action="patch", path="system/etc/vintf/compatibility_matrix.device.xml",
