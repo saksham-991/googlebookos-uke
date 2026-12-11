@@ -7,8 +7,7 @@
 > survey of public ARM Googlebook ports (see [archive/RESEARCH.md](archive/RESEARCH.md)):
 > ports existed for `nabu`, `t870`, `TB710FU`, `gaokun3` — none for `uke`.
 > **Cost:** ~15 hours of campaign work (owner-reported active time),
-> built entirely on free-tier models with a six-seat review council;
-> owner hands-on time (installs and boot tests) ≈ 1–2 hours.
+> built entirely on free-tier models with a six-seat review council.
 
 ## Timeline with evidence
 
