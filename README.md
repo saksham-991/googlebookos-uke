@@ -90,7 +90,7 @@ sparse sanity), and ends with a source-untouched SHA-256 proof.
 ## 🧭 The journey
 
 First documented GooglebookOS port to Xiaomi Pad 7 — built as a DSU on
-free-tier models in ~15 hours, with the owner hands-on for installs and boot
+free-tier models (OpenCode agentic cli, using muse,hy4,nemotron,flint,DeepSeek) in ~15 hours, with the owner hands-on for installs and boot
 tests only (~1–2 h). The three findings (VM engine proof, gsid
 footer-at-end semantics, rotation-as-state), the full evidence timeline,
 and every number behind the claims: **[docs/JOURNEY.md](docs/JOURNEY.md)**.
