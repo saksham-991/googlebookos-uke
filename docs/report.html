@@ -78,8 +78,8 @@
     <h1 class="verdict"><span class="no">BOOTED!</span> GooglebookOS runs natively via DSU — desktop reached.</h1>
     <p><b>Native DSU desktop reached (Iter 36)</b> and <b>overhaul3 is the currently installed DSU</b> (owner-installed 20:48 IST, 11 Dec: landscape rotation-lock, corrected STORED boot animation, audio SKU policy bake, partial keyboard bake, preinstalled patched Termux). The live campaign is now <b>porting Termux itself to GooglebookOS HSUM</b> (primary user 10, no <code>/data/data</code> bind): guard bypassed, bootstrap extraction fixed, then successive launch-layer defects found and fixed across six-seat critique loops R43–R50 (Files.write descriptor bug, zip-rebuild LOAD desync, blocking sweep, silent system-shell fallback). Latest published APK is v1.1.5 (v5.1 core-only): it launches but every typed command is permission-denied on device. V6/v6.1 were held <b>no-ship</b> by critique; <b>v6.2 is building</b> and will not be published until the re-critique loop comes back clean. Upstream has no merged HSUM fix (termux-app #2291/#5361/#5369 open); documented routes are root/zygote bind-mounts, dynamic LD_PRELOAD variables, or a <code>--user-path</code> source rebuild — our APK route emulates the rewrite at launch time.</p>
     <div class="meta">
-      <span class="chip">Updated <b>11 Dec 2026 late evening · DSU desktop + overhaul3 installed · Termux HSUM port in critique-fix loop (v6.2 building)</b></span>
-      <span class="chip">🏭 <b>Releases v1.0–v1.1.5 published</b> — v1.0 raw image, v1.1 overhaul image, v1.1.1–v1.1.5 Termux APKs (v1.1.1 defective do-not-use; v1.1.5 latest published, superseded pending clean v6.2)</span>
+      <span class="chip">Updated <b>11 Dec 2026 late evening · DSU desktop + overhaul3 installed · Termux HSUM port critique-clean (v6.2 shipped v1.1.6)</b></span>
+      <span class="chip">🏭 <b>Releases v1.0–v1.1.6 published</b> — v1.0 raw image, v1.1 overhaul image, v1.1.1–v1.1.6 Termux APKs (v1.1.1 defective do-not-use; v1.1.6 v6.2 full-fix latest, critique-clean R51 zero Critical/High)</span>
     </div>
   </header>
 
@@ -167,7 +167,7 @@
       <tr><td class="ms ms5">46</td><td><b>Termux v5</b> (generalized launch sweep) — GitHub v1.1.4</td><td><b>Opens then closes instantly</b>, repeatable crash, no exec text. R45: blocking full-tree sweep on session path (ANR-kill before marker → re-sweep every launch) and/or VerifyError in new methods; two real sweep bugs also found (ELF pad writes ASCII ‘0’ not NUL; symlink fix deletes target).</td></tr>
       <tr><td class="ms ms5">47</td><td><b>Termux v5.1 core-only</b> (sweep deleted, descriptor-fixed rewrite + signpost) — GitHub v1.1.5</td><td><b>Launched but every typed command permission-denied.</b> Host emu 6/6 PASS on mirror logic (not smali runtime). R47–R50: access-gate silent fallback to <code>/system/bin/sh</code>, env/loader hops, v5-corrupted tree leftovers, apt/dpkg compiled paths.</td></tr>
       <tr><td class="ms ms5">48</td><td><b>Termux v6 / v6.1 — held NO-SHIP by critique</b> (forced linker64 primary, corrected background sweep, apt hook)</td><td>R49/R50 full re-critiques find: linker64 fallback unreachable when login exists (v6), background wipe still present + wipe-lag + libreadline truncation gap (v6.1). <b>Neither uploaded.</b> AutoPie route rejected (owner empirical: fails bootstrap same way). QEMU repro confirms VM ceiling only (user-0, permissive, no PMS) — cannot adjudicate the DSU exec gate.</td></tr>
-      <tr><td class="ms ms5">49</td><td><b>Termux v6.2 (in build)</b>: binPath const-override, force-select login, linker64 fallback layer, login LD/PATH exports, background-wipe deletion, installer-site sync wipe for truncated criticals (incl. libreadline/ncursesw), both apt hooks + sandbox line</td><td><b>Building.</b> Loop: build → six-seat full re-critique of signed APK → fix rounds until critique-clean → chair verification → single GitHub APK (v1.1.6). Exit definition includes pkg update/install and OpenCode-in-Termux readiness (nodejs/npm), owner-confirmed by natural use after the one install.</td></tr>
+      <tr><td class="ms ms5">49</td><td><b>Termux v6.2 (in build)</b>: binPath const-override, force-select login, linker64 fallback layer, login LD/PATH exports, background-wipe deletion, installer-site sync wipe for truncated criticals (incl. libreadline/ncursesw), both apt hooks + sandbox line</td><td><b>Built + R51 critique-clean</b> (all six seats full RE of signed v6.2: zero Critical/High; Mediums documented with owner protocols). <b>Shipped as GitHub v1.1.6.</b> Exit definition includes pkg update/install and OpenCode-in-Termux readiness (nodejs/npm), owner-confirmed by natural use after the one install.</td></tr>
     </table>
     </div>
     </details>
@@ -218,7 +218,7 @@
         <li>VM <code>boot_completed</code> unproven (structural ceiling; QEMU cannot adjudicate DSU app-exec layers)</li>
       </ul></div>
       <div class="col move"><h3>Next move</h3><ul>
-        <li><b>V6.2 build → R51 full re-critique of signed APK → fix loop until critique-clean</b> → chair verification → single GitHub APK (v1.1.6), install-over</li>
+        <li><b>V6.2 shipped as v1.1.6 after clean R51 critique</b> → owner install-over natural-use confirm (prompt/ls/pkg) → in-Termux handoff drives OpenCode/audio/keyboard work</li>
         <li>Owner then loads the in-guest handoff inside working Termux; chair drives audio/keyboard/crash-app fixes from inside</li>
         <li>ROM sepolicy/track-Z only if device evidence proves an exec gate above APK reach (consent ask with evidence)</li>
       </ul></div>
@@ -239,7 +239,7 @@
         <li>Logs: <code>vm_boot_iter19…28.log</code> (+ trend extracts from Iter28). Master record: <code>COUNCIL_CHAIR_LOG.md</code>.</li>
       </ul>
     </details>
-    <p class="foot" style="margin-top:12px">Council runs autonomously in parallel (6 voting seats, majority by evidence, blind-spot cross-checks); chair verifies every claim against preserved logs before relaying execution. This report is overwritten cleanly on every iteration result. Generated 11 Dec 2026 (late evening update) from council chair log through R50 — Termux HSUM port iterations 40–49 appended; earlier VM/native history preserved below.</p>
+    <p class="foot" style="margin-top:12px">Council runs autonomously in parallel (6 voting seats, majority by evidence, blind-spot cross-checks); chair verifies every claim against preserved logs before relaying execution. This report is overwritten cleanly on every iteration result. Generated 11 Dec 2026 (late evening update) from council chair log through R51 — Termux HSUM port iterations 40–49 appended, v6.2 shipped v1.1.6; earlier VM/native history preserved below.</p>
   </section>
 
 </div>
