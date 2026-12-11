@@ -36,7 +36,7 @@ sha256sum gbOS_raw2.img
 Per-part hashes are in [`hashes/parts.sha256`](hashes/parts.sha256);
 all file hashes in [`hashes/SHA256SUMS.txt`](hashes/SHA256SUMS.txt).
 
-## Quickstart (Tab 7 owner — full version in [OWNER-GUIDE.md](docs/OWNER-GUIDE.md))
+## Quickstart (Pad 7 owner — full version in [OWNER-GUIDE.md](docs/OWNER-GUIDE.md))
 
 1. **Uninstall** any existing DSU in the Sideloader app (frees the slot).
 2. **Install** `gbOS_raw2.img` with Sideloader (userdata 8 GB if offered).
@@ -69,7 +69,7 @@ for the claim-by-claim evidence table.
 
 | Doc | Contents |
 |---|---|
-| [OWNER-GUIDE.md](docs/OWNER-GUIDE.md) | Step-by-step for a Tab 7 owner: build, install, gates, exit/rollback, troubleshooting |
+| [OWNER-GUIDE.md](docs/OWNER-GUIDE.md) | Step-by-step for a Pad 7 owner: build, install, gates, exit/rollback, troubleshooting |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Why super failed and raw works; gsid consumer semantics; falsified hypotheses |
 | [VERIFICATION.md](docs/VERIFICATION.md) | Every claim → evidence → strength; known-unverified list |
 | [VM-HISTORY.md](docs/VM-HISTORY.md) | Full iteration history Iter1–37 + byte-patch table + init gate chain |
