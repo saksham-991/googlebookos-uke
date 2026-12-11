@@ -76,10 +76,10 @@
   <header class="hero">
     <div class="kicker">GooglebookOS · Xiaomi Pad 7 · VM boot campaign</div>
     <h1 class="verdict"><span class="no">BOOTED!</span> GooglebookOS runs natively via DSU — desktop reached.</h1>
-    <p><b>DSU attempt #1 (11 Dec):</b> Sideloader install <b>completed</b> (<code>lp_metadata</code> + <code>complete</code> marker, both partitions installed) — your Dec-10 failure signature is gone. Restart: longer Mi logo → black screen → <b>clean fallback to stock crDroid, no fastboot loop</b>. gsid then auto-disabled the DSU. Prime suspect is now the AVB payload form we shipped: footerless <code>system</code> + standalone vbmeta named <code>vbmeta</code> with no hashtree descriptors (native expects <code>vbmeta_system</code>). <b>Round 33 forensics closed E1:</b> gsid transforms both installed images at write time (control-proven), so the failed boot's logs can't be extracted offline and in-place patching is impossible — the cause rests on gsid's own evidence (<code>invalid AVB footer</code>, no AVB public key ×2) pointing at the AVB payload form we shipped (footerless <code>system</code> + vbmeta named <code>vbmeta</code>, no hashtree descriptors; native expects <code>vbmeta_system</code>). <b>Round 34</b> now votes the triple-fix rebuild (hashtree footer + descriptors + <code>vbmeta_system</code> name) vs a minimal rename-only rebuild.</p>
+    <p><b>Native DSU desktop reached (Iter 36)</b> and <b>overhaul3 is the currently installed DSU</b> (owner-installed 20:48 IST, 11 Dec: landscape rotation-lock, corrected STORED boot animation, audio SKU policy bake, partial keyboard bake, preinstalled patched Termux). The live campaign is now <b>porting Termux itself to GooglebookOS HSUM</b> (primary user 10, no <code>/data/data</code> bind): guard bypassed, bootstrap extraction fixed, then successive launch-layer defects found and fixed across six-seat critique loops R43–R50 (Files.write descriptor bug, zip-rebuild LOAD desync, blocking sweep, silent system-shell fallback). Latest published APK is v1.1.5 (v5.1 core-only): it launches but every typed command is permission-denied on device. V6/v6.1 were held <b>no-ship</b> by critique; <b>v6.2 is building</b> and will not be published until the re-critique loop comes back clean. Upstream has no merged HSUM fix (termux-app #2291/#5361/#5369 open); documented routes are root/zygote bind-mounts, dynamic LD_PRELOAD variables, or a <code>--user-path</code> source rebuild — our APK route emulates the rewrite at launch time.</p>
     <div class="meta">
-      <span class="chip">Updated <b>11 Dec 2026 · DSU attempt #1 → E1 forensics → R34 rebuild vote</b></span>
-      <span class="chip">🏭 <b>Production release v1.0 published</b> — repo + split image on GitHub; v5 rotation-lock built, install pending owner confirmation</span>
+      <span class="chip">Updated <b>11 Dec 2026 late evening · DSU desktop + overhaul3 installed · Termux HSUM port in critique-fix loop (v6.2 building)</b></span>
+      <span class="chip">🏭 <b>Releases v1.0–v1.1.5 published</b> — v1.0 raw image, v1.1 overhaul image, v1.1.1–v1.1.5 Termux APKs (v1.1.1 defective do-not-use; v1.1.5 latest published, superseded pending clean v6.2)</span>
     </div>
   </header>
 
@@ -92,10 +92,10 @@
       <div class="step done"><div class="dot">2</div><div class="lab">First-stage mounts</div><div class="st">Reached · Iter 2</div></div>
       <div class="step done"><div class="dot">3</div><div class="lab">Second-stage init</div><div class="st">Reached · Iter 5</div></div>
       <div class="step done"><div class="dot">4</div><div class="lab">Servicemanager / vold</div><div class="st">Reached · Iter 21 registered</div></div>
-      <div class="step now"><div class="dot">5</div><div class="lab">Zygote → SystemServer</div><div class="st">NOW · DSU attempt #1 installed OK, fell back at mount/display — R33 forensics names the stage</div></div>
-      <div class="step todo"><div class="dot">6</div><div class="lab">Boot completed</div><div class="st">Not reached in VM · native = 1</div></div>
+      <div class="step done"><div class="dot">5</div><div class="lab">Zygote → SystemServer</div><div class="st">Reached · native DSU desktop (Iter 36)</div></div>
+      <div class="step done"><div class="dot">6</div><div class="lab">Boot completed</div><div class="st">Native ✓ boot_completed=1 · VM still not reached</div></div>
     </div>
-    <div class="furthest">Furthest labelled: <b>Step 5 in progress</b> — VM reaches SystemServer fork (Iter29); on native DSU the kernel+init start (longer Mi logo) then die before display — R33 forensics extracts the DSU boot's own logs to name that stage.</div>
+    <div class="furthest">Furthest labelled: <b>Step 6 on native</b> — DSU boots to desktop (Iter 36), overhaul3 currently installed; VM still stalls at SystemServer-fork sightings (structural ceiling, QEMU user-0/permissive — cannot adjudicate DSU app-exec layers).</div>
   </section>
 
   <section class="card">
@@ -158,6 +158,16 @@
       <tr><td class="ms ms5">37</td><td><b>Landscape-from-boot v4</b> (6/6 council): stock prop pair mirrored into GSI <code>build.prop</code> (<code>primary_display_orientation=ORIENTATION_270</code> + <code>ignore_hwc_physical_display_orientation=true</code>, exact lines from stock <code>/odm/etc/build.prop</code>)</td><td><b>Build verified</b> (<code>gbOS_raw2.img</code>, props readback OK, footer/pubkey unchanged, bootanim asset landscape-native <code>2880×1800</code>). Awaiting owner Sideloader swap (v3 retained as rollback) → pubkey gate → boot visual decision. Crash apps (TaskManager/Diagnostics) evidence capture rides the same boot.</td></tr>
       <tr><td class="ms ms5">38</td><td><b>Rotation-lock v5 + production publication</b> (6/6 council): init service forcing <code>user_rotation=1</code> (ROTATION_90, grip-proven direction) + accel lock at <code>boot_completed</code>; bootanim rebuild deferred (no host rotator)</td><td><b>Build verified</b> (<code>gbOS_raw3.img</code>: rc+script landed clean, footer/pubkey unchanged). <b>GitHub production release v1.0 published</b> — repo overhaul (archive scaffold, production README/docs/report) + release assets verified by remote digests. Awaiting owner v5 install → landscape visual decision.</td></tr>
       <tr><td class="ms ms5">39</td><td><b>Exact-res bootanim v6 + production journey framing</b> (6/6 council): animation rebuilt at panel-exact <code>2136×3200</code>, CCW pre-rotated + letterbox-fit, placed at product + system media paths (APEX absent)</td><td><b>Build verified</b> (<code>gbOS_raw4.img</code>: 145 frames transformed, desc <code>2136 3200 60</code>, both placements readback-identical, footer/pubkey unchanged). Awaiting owner install → animation visual decision (upright/sideways + sharpness). Journey documented in <code>docs/JOURNEY.md</code>.</td></tr>
+      <tr><td class="ms ms5">40</td><td><b>Stored-bootanim contract + v8</b> (loader rejects compressed zips; STORED entries + trim regen <code>2136x3200+0+0</code>, desc <code>2136 3200 60</code>)</td><td><b>V8 boot animation perfect/sharp/landscape but 180° flipped in grip</b> (owner-proven). Same boot: speakers left-only in landscape, keyboard inert, Magisk system-app unsupported, Developer Options / Diagnostics / Task Manager crash. CW correction queued next image.</td></tr>
+      <tr><td class="ms ms5">41</td><td><b>Overhaul audit (R42) + overhaul3</b>: rotlock, CW bootanim, audio SKU policy+prop, patched-Termux preinstall, keyboard bake (IDC/auth partial)</td><td>Overhaul2 diagnosed as Frankenbuild (staged steps missing from deliverable). <b>Overhaul3 built, final-image gate PASS</b> (per-step SHA asserts + extraction gate), <b>GitHub v1.1 published</b> (split image, remote digests verified). Owner installed DSU 20:48 IST.</td></tr>
+      <tr><td class="ms ms5">42</td><td><b>Termux v1 (guard-patched) on-device forensics</b> (owner txlog)</td><td>HSUM user 10 confirmed; guard bypass <b>proven</b>; bootstrap fails traversal EACCES on <code>/data/data</code> component (MLS c512) while assigned <code>/data/user/10/…</code> path works. ROM-symlink route falsified.</td></tr>
+      <tr><td class="ms ms5">43</td><td><b>Termux v2 (dynamic prefix + rebuilt bootstrap zip)</b> — GitHub v1.1.1</td><td><b>Instant native crash</b> (system “stopped” dialog). R42H2 proves LOAD1/EOCD desync in rebuilt zip → <code>getZip</code> SIGSEGV. <b>Defective — do not use.</b></td></tr>
+      <tr><td class="ms ms5">44</td><td><b>Termux v3</b> (dex prefix fix + original bootstrap byte-identical) — GitHub v1.1.2</td><td><b>Extraction completes</b>; launch fails <code>exec …/usr/bin/login: permission denied</code>. R43 six-seat unanimous: extracted login carries old-prefix shebang, kernel binfmt traversal EACCES.</td></tr>
+      <tr><td class="ms ms5">45</td><td><b>Termux v4</b> (launch-time login rewrite, fail-open) — GitHub v1.1.3</td><td><b>Identical error.</b> R44 builder audit finds the bug: <code>Files.write</code> descriptor nonexistent (missing varargs), <code>NoSuchMethodError</code> swallowed by catch-all — login never written.</td></tr>
+      <tr><td class="ms ms5">46</td><td><b>Termux v5</b> (generalized launch sweep) — GitHub v1.1.4</td><td><b>Opens then closes instantly</b>, repeatable crash, no exec text. R45: blocking full-tree sweep on session path (ANR-kill before marker → re-sweep every launch) and/or VerifyError in new methods; two real sweep bugs also found (ELF pad writes ASCII ‘0’ not NUL; symlink fix deletes target).</td></tr>
+      <tr><td class="ms ms5">47</td><td><b>Termux v5.1 core-only</b> (sweep deleted, descriptor-fixed rewrite + signpost) — GitHub v1.1.5</td><td><b>Launched but every typed command permission-denied.</b> Host emu 6/6 PASS on mirror logic (not smali runtime). R47–R50: access-gate silent fallback to <code>/system/bin/sh</code>, env/loader hops, v5-corrupted tree leftovers, apt/dpkg compiled paths.</td></tr>
+      <tr><td class="ms ms5">48</td><td><b>Termux v6 / v6.1 — held NO-SHIP by critique</b> (forced linker64 primary, corrected background sweep, apt hook)</td><td>R49/R50 full re-critiques find: linker64 fallback unreachable when login exists (v6), background wipe still present + wipe-lag + libreadline truncation gap (v6.1). <b>Neither uploaded.</b> AutoPie route rejected (owner empirical: fails bootstrap same way). QEMU repro confirms VM ceiling only (user-0, permissive, no PMS) — cannot adjudicate the DSU exec gate.</td></tr>
+      <tr><td class="ms ms5">49</td><td><b>Termux v6.2 (in build)</b>: binPath const-override, force-select login, linker64 fallback layer, login LD/PATH exports, background-wipe deletion, installer-site sync wipe for truncated criticals (incl. libreadline/ncursesw), both apt hooks + sandbox line</td><td><b>Building.</b> Loop: build → six-seat full re-critique of signed APK → fix rounds until critique-clean → chair verification → single GitHub APK (v1.1.6). Exit definition includes pkg update/install and OpenCode-in-Termux readiness (nodejs/npm), owner-confirmed by natural use after the one install.</td></tr>
     </table>
     </div>
     </details>
@@ -183,29 +193,34 @@
     <div class="trow"><div class="q">R23 · Bypass-chain (4-line set)</div><div class="dots"><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span></div><div class="res">5 / 5 — worked</div><div class="why">Iter23 chain advanced to fork</div></div>
     <div class="trow"><div class="q">R26–27 · Guest trend-logger (separate rc forms)</div><div class="dots"><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span></div><div class="res">6 / 6 — dead ×2</div><div class="why">Cause unnamed despite main-buffer capture by design in R27</div></div>
     <div class="trow"><div class="q">R30 · Fix + unlocked timing experiment (6 seats)</div><div class="dots"><span class="d o"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span></div><div class="res">6 / 6 — no speedup</div><div class="why">Iter31: no-X4 + A720 cap, host-primary + trimmed passenger</div>
+    <div class="trow"><div class="q">R43 · Termux exec-login EACCES (HSUM user 10)</div><div class="dots"><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span></div><div class="res">6 / 6 — old shebang</div><div class="why">Kernel binfmt traversal denied before interpreter runs</div></div>
+    <div class="trow"><div class="q">R44 · V4 identical error (builder self-audit)</div><div class="dots"><span class="d o"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span></div><div class="res">solved — Files.write descriptor</div><div class="why">Nonexistent varargs signature, catch-all masked the throw</div></div>
+    <div class="trow"><div class="q">R45 · V5 instant-close (sweep path)</div><div class="dots"><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span></div><div class="res">6 / 6 — sweep guilty</div><div class="why">Blocking full-tree sweep / VerifyError candidates; ladder to core-only</div></div>
+    <div class="trow"><div class="q">EMU · Host emulation of transformed tree (no QEMU boot)</div><div class="dots"><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span></div><div class="res">6 / 6 — mirror PASS</div><div class="why">Login→bash→env→scripts chain sound host-side; libreadline scare refuted as harness artifact</div></div>
+    <div class="trow"><div class="q">R48–R50 · Original-APK diff + v6/v6.1 critiques (cross-blind-spot)</div><div class="dots"><span class="d o"></span><span class="d o"></span><span class="d o"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span></div><div class="res">NO-SHIP v6/v6.1 → v6.2 building</div><div class="why">Linker64 unreachable, wipe-lag, layer-L fallback, bg-wipe remains, libreadline gap — each caught by another seat</div></div>
     <div class="trow"><div class="q">R32 · DSU build authorization (native gates + VM SS evidence)</div><div class="dots"><span class="d o"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span></div><div class="res">debating</div><div class="why">Build gbOS_final.img if ≥4 confirm; owner flashes</div></div></div></div>
     <p class="sub" style="margin-top:8px">Six voting seats since Round 25 (framework seat added by owner order; Flint benched earlier). Majority = 4 of 6; ties relay nothing. Every claim chair-verified against preserved logs before relay.</p>
   </section>
 
   <section class="card">
     <div class="cols">
-      <div class="col works"><h3>Works in VM now</h3><ul>
-        <li>Full chain to <b>SystemServer sighted</b> (pid522 @ guest348)</li>
-        <li><code>/data</code> persistent; vold registered; registry growing (15)</li>
-        <li><b>Preload completes</b> (Threads 1→6, R→S native pattern)</li>
-        <li>600 s windows, <b>zero fatal reboots</b> (5 consecutive iterations)</li>
+      <div class="col works"><h3>Works now</h3><ul>
+        <li><b>Native DSU desktop</b> — boot animation, Google account, internet, brightness (owner-confirmed); overhaul3 installed (rotation-lock, CW bootanim candidate, audio SKU bake)</li>
+        <li>VM chain to <b>SystemServer sighted</b>; <code>/data</code> persistent; preload completes in VM</li>
+        <li>Termux <b>bootstrap extraction proven</b> (v3+); host emu of transformed tree passes login→bash→env→scripts</li>
+        <li>Releases v1.0/v1.1 images + v1.1.1–v1.1.5 Termux APKs published (remote digests verified)</li>
       </ul></div>
       <div class="col blocked"><h3>Blocked / unproven</h3><ul>
-        <li><code>boot_completed</code> unproven in VM (native = 1)</li>
-        <li>SS progression post-348 unknown (died? stalled? alive?)</li>
-        <li>Guest-side logging died silently ×2 — Iter28 is the sized fix</li>
-        <li>DSU image <code>gbOS_final.img</code> not yet built</li>
+        <li>Termux commands permission-denied on device (access/exec gate + v5-corrupted tree layers) — v6.2 in build</li>
+        <li><code>pkg</code> installs: apt/dpkg compiled old paths (apt drop-in + sandbox in v6.2; maintainer-script window during install)</li>
+        <li>Quad speakers unverified on overhaul3 (four-corner test pending); keyboard auth inert without owner Magisk track</li>
+        <li>Developer Options / Diagnostics / Task Manager crash causes unnamed (need in-guest captures once Termux works)</li>
+        <li>VM <code>boot_completed</code> unproven (structural ceiling; QEMU cannot adjudicate DSU app-exec layers)</li>
       </ul></div>
       <div class="col move"><h3>Next move</h3><ul>
-        <li><b>Iter28 verdict:</b> trend table tracks SS child D→S→flip or death</li>
-        <li>Logger dead ×3 silent ⇒ host fork-watch becomes primary (stop-loss)</li>
-        <li>Then DSU-criteria verdict → build → <b>you</b> flash</li>
-        <li>Your earlier DSU failures: residue shows install started Dec10 23:07, never completed (empty slot, no lp_metadata) — fresh Sideloader install over inert residue avoids it</li>
+        <li><b>V6.2 build → R51 full re-critique of signed APK → fix loop until critique-clean</b> → chair verification → single GitHub APK (v1.1.6), install-over</li>
+        <li>Owner then loads the in-guest handoff inside working Termux; chair drives audio/keyboard/crash-app fixes from inside</li>
+        <li>ROM sepolicy/track-Z only if device evidence proves an exec gate above APK reach (consent ask with evidence)</li>
       </ul></div>
     </div>
   </section>
@@ -224,7 +239,7 @@
         <li>Logs: <code>vm_boot_iter19…28.log</code> (+ trend extracts from Iter28). Master record: <code>COUNCIL_CHAIR_LOG.md</code>.</li>
       </ul>
     </details>
-    <p class="foot" style="margin-top:12px">Council runs autonomously in parallel (6 voting seats, majority by evidence, blind-spot cross-checks); chair verifies every claim against preserved logs before relaying execution. This report is overwritten cleanly on every iteration result. Generated 11 Dec 2026 from chair log + Iter27 checkpoint + native campaign.</p>
+    <p class="foot" style="margin-top:12px">Council runs autonomously in parallel (6 voting seats, majority by evidence, blind-spot cross-checks); chair verifies every claim against preserved logs before relaying execution. This report is overwritten cleanly on every iteration result. Generated 11 Dec 2026 (late evening update) from council chair log through R50 — Termux HSUM port iterations 40–49 appended; earlier VM/native history preserved below.</p>
   </section>
 
 </div>
