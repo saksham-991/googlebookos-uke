@@ -57,6 +57,18 @@ Full guide: `docs/OWNER-GUIDE.md`. Rebuild from scratch:
 `scripts/build-raw-v4.sh` from the official GSI `system.img`
 (SHA-256 in `hashes/SHA256SUMS.txt`).
 
+## Also in this release: patched Termux APK
+
+`Termux-patched-v0.118.0.apk` (SHA-256
+`340910b5a8df0756817c829e7c0a6b9f9a4294e2168e5cb2796513c1815cd2f3`) —
+stock Termux refuses to run on HSUM systems ("can only be run as the
+primary user"; Googlebook's primary user is ID 10, Termux demands 0).
+This build stubs that single guard method to always-true; everything
+else is verbatim v0.118.0. Signed with a project key (cert SHA-256
+`25965255bd025260dff8efeb0c7d4c25ae0720676e62fc6384e04e2cf7f3ccfe`) —
+**uninstall stock Termux first** (signature differs), then install.
+Also preinstalled inside `gbOS_overhaul.img`.
+
 ## Known limitations
 
 - Task Manager / Diagnostics apps crash — under diagnosis
