@@ -92,15 +92,18 @@ change.** These four numbers classify the boot:
 - **Re-enter gbOS:** Sideloader → Restart, or with root:
   `su -c "gsi_tool enable"` then reboot when prompted.
 
-## Landscape verification (v4)
+## Landscape verification (v5+)
 
-After a class-(i) boot, check orientation **including the boot animation**:
+The rotation lock fires seconds after boot completes on first boot
+(10–20 s portrait blip is expected), then persists in settings for every
+later boot:
 
 | Visual result | Interpretation / action |
 |---|---|
-| Landscape correct | Done — frame, bootanim, and apps all correct. |
-| Upside-down | The panel orientation sign is opposite on this build: note it; the fix is a single-prop flip to `ORIENTATION_90` in the next build. Do not edit props on-device. |
-| Still portrait | A framework overlay is forcing portrait over the display property. Report it; this is an overlay-lane fix, not a reason to iterate properties. |
+| Landscape correct | Done — desktop locked landscape from boot. |
+| Upside-down | Rotation sign is opposite: report it; the fix is `user_rotation=3` in the lock service next build. |
+| Still portrait after ~30 s | The lock service did not land. Report it with a screenshot of Settings → Developer Options behaviour (see below). |
+| Boot animation black/absent (v6 only) | Known trim-file defect in v6, fixed in v7. On v7, report it — that reopens the bootanim load path. |
 
 ## Troubleshooting
 
@@ -108,6 +111,8 @@ After a class-(i) boot, check orientation **including the boot animation**:
 |---|---|
 | AVB pubkey `[NONE]` in `gsi_tool status` | Wrong image form (super-partition form is not read by gsid). Install the raw v4 image, not a super image. Do not restart into a `[NONE]` install. |
 | `lp_metadata` missing after install | Install did not complete. **Do not tap Restart.** Uninstall in Sideloader and reinstall. |
+| Termux: "unable to bootstrap" red banner, then closes | Known issue under diagnosis. Screenshot the **full banner text verbatim** (it distinguishes download-failure from exec-denial) and note whether it closes instantly or after a delay, plus your APK source (Play Store / GitHub / F-Droid). |
+| Settings → Developer Options crashes Settings | Known issue under diagnosis (crash on tap, after the 7-tap build-number unlock). Screenshot any dialog; note instant-on-tap vs after-scroll. |
 | `gsi_tool install` fails (rc 70) | Known-broken CLI path, even for control images. Use Sideloader for install, uninstall, and restart. |
 | Fallback loop (logo → black → stock, repeatedly) | Check your outcome class and timing markers above before retrying. Class (iii) is an early mount/prep failure — reinstalling the identical image will reproduce it; record markers and report. |
 | Long black screen on first boot | Normal while cold-start work runs. Interrupt only if the tablet reboots itself back to stock (that is class (ii)/(iii)). |

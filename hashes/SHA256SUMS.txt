@@ -9,6 +9,9 @@ b1aa04ff6d8d93ecb1708460a6f6c09cd0eaa52750453187c80f1c0bf52151ea  system.img (GS
 fec93b47e909fe43d762e6668e80526444d7f6185936d67fc49d3c7e869237dc  gbOS_raw2.img (v4 landscape, this repo's release)
 6a954e1c205f9019d990205d1e4c465365fb3646840884cd714fd1be3f493064  gbOS_raw.img (v3, proven desktop boot)
 b89841ecbb634bf9c19ba6403487a747a3a18d0729060a27f4505af1cb1ffcb8  gbOS_final2.img (v2 super — superseded, boot-failed)
+77f047090f94d3e64f3a4088a28b8c09f28d8f4315590dd18751d0d69ce3bdac  gbOS_raw3.img (v5 rotation-lock — landscape proven on device)
+8f4efc60a797048951662554a384971fc4325412fddbe116ab6fa9c7877da865  gbOS_raw4.img (v6 + bootanim rebuild — trim defect, superseded)
+af3360155153086cecd8ff7630e25aec7ef0cd4455a8b5bdf6823957290e7e76  gbOS_raw5.img (v7 trim-regen exact-res bootanim — current build)
 #
 # AVB signing public-key fingerprint (AOSP testkey, NOT a file hash):
 #   cdbb77177f731920bbe0a0f94f84d9038ae0617d

@@ -89,18 +89,31 @@ natively: QTI KeyMint HAL + qseecomd + `/dev/smcinvoke` + gatekeeper all
 live, keystore maintenance registered, vintf level matched (8 = 8).
 Neither environment alone covers the other's half.
 
-### 7. Orientation is a frame-level prop, set in the system partition
+### 7. Orientation is rotation *state*, not a prop
 
-The GSI shipped no display-orientation properties, so SurfaceFlinger used
-the panel's portrait-native frame: the whole desktop, and the landscape
-(2880×1800) stock boot animation, rendered squeezed into portrait. Stock
-fixes this with a prop pair sourced from the odm build properties:
-`ro.surface_flinger.primary_display_orientation=ORIENTATION_270` and
-`debug.sf.ignore_hwc_physical_display_orientation=true`. v4 mirrors that
-pair into the GSI system build.prop — the one partition the image owns —
-so the primary frame is landscape from the first frame onward, including
-the boot animation. (Auto-rotate is a separate, deliberately out-of-scope
-problem.)
+Stock dumpsys settled this: with `primary_display_orientation=ORIENTATION_270`
+the rotation-0 frame is the panel's portrait frame (2136×3200) in **both**
+systems; stock landscape is the sensor-driven rotation-90 state
+(`mRotation=1`, logical 3200×2136). The prop only compensates panel
+mounting — mirroring the stock pair (`ORIENTATION_270` +
+`debug.sf.ignore_hwc_physical_display_orientation=true`, from
+`/odm/etc/build.prop`) into the GSI `build.prop` (v4) therefore changed
+nothing visible: still portrait, proven on device. The working fix (v5,
+landscape confirmed on device 10–20 s after boot) is an init service that
+locks the rotation *state* via settings
+(`user_rotation=1`, `accelerometer_rotation=0`, shell-domain service on
+`sys.boot_completed`) — the same direction stock's sensor selects in a
+landscape grip. Auto-rotate remains deliberately out of scope (broken
+upstream in this image family).
+
+Boot animation has its own consumer semantics, learned the hard way:
+search order is apex → oem → product → system (first match wins, from the
+bootanimation library's own strings), and the zip's per-part `trim.txt`
+crop rects are part of the format contract. v6 shipped valid frames with
+the *old* animation's trim rects (`1402x1800+739+0` — ending at 2141 on a
+2136-wide canvas): the loader rejected it and showed black. v7 regenerates
+identity trims (`2136x3200+0+0` × per-part frame counts) at panel-exact
+canvas size with frames pre-rotated for the landscape grip.
 
 ### 8. Flags 3 is deliberate: testkey on a locked chain
 
@@ -121,7 +134,10 @@ not structure.
 | v1 | Super | None | None | `vbmeta` | `[NONE]`, footer errors | Black screen → fallback |
 | v2 | Super | Inner (~6.95 GB) | Present | `vbmeta_system` | `[NONE]`, identical errors | Black screen → fallback |
 | v3 | Raw | At partition end | Embedded | n/a | Extracted ✓ | Desktop |
-| v4 | Raw + props | At partition end | Embedded | n/a | Extracted ✓ | Built, install pending |
+| v4 | Raw + props | At partition end | Embedded | n/a | Extracted ✓ | Desktop, still portrait |
+| v5 | Raw + props + rotation lock | At partition end | Embedded | n/a | Extracted ✓ | **Desktop, landscape locked** |
+| v6 | v5 + rebuilt bootanim | At partition end | Embedded | n/a | Extracted ✓ | Desktop landscape; animation absent (trim defect) |
+| v7 | v6 + trim-regen, exact-res anim | At partition end | Embedded | n/a | Extracted ✓ | Built — owner boot confirmation pending |
 
 ## Key numbers
 
@@ -149,9 +165,11 @@ not structure.
 
 ## Current state
 
-v3 (raw) is the shipping form: full desktop on native hardware via DSU,
-stock vendor/kernel untouched, graceful one-shot fallback to stock if a
-DSU boot fails. v4 adds the landscape prop pair at the frame level and is
-built and verified, awaiting install. The general rule this project
-earned the hard way: **for every image consumer, identify the exact bytes
-it reads and where — then build to that address.**
+v3 (raw) proved the form: full desktop on native hardware via DSU, stock
+vendor/kernel untouched, graceful one-shot fallback to stock if a DSU boot
+fails. v5 adds the rotation lock that makes the desktop landscape seconds
+after boot (device-confirmed). v7 adds the exact-resolution boot animation
+(trim-regen build, verified; on-device animation confirmation pending).
+The general rule this project earned the hard way: **for every image
+consumer, identify the exact bytes it reads and where — then build to
+that address.**

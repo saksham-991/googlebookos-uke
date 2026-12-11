@@ -18,7 +18,10 @@ is one reboot away.
 | v1 | super container, footerless | boot fails (superseded) |
 | v2 | super + footer + descriptors | boot fails (superseded) |
 | **v3** | **raw + hashtree footer** | **Boots to desktop** — animation, Google account, internet, brightness all working |
-| v4 | v3 + stock orientation props | Boots (same proven desktop; props retained) |
+| v4 | v3 + stock orientation props | Boots (same proven desktop; props alone do not rotate — retained for mount compensation) |
+| **v5** | **v4 + rotation-lock service** | **Landscape proven on device** (seconds after boot, then persistent) |
+| v6 | v5 + rebuilt bootanim | Desktop landscape; animation absent (trim-file defect, since fixed) |
+| **v7** | **v6 + trim-regen exact-res animation** | **Current build** — owner boot confirmation of the animation pending |
 | **v5** | **v4 + rotation-lock service** | **Current build** — landscape-locked from boot, verified in build |
 
 Every claim above is tied to evidence in [VERIFICATION.md](docs/VERIFICATION.md).
@@ -84,8 +87,10 @@ sparse sanity), and ends with a source-untouched SHA-256 proof.
 - **Auto-rotate** is statically locked to landscape (the upstream sensor
   rotation path is broken in this image family, as on official ChromeOS
   laptops) — display is landscape from boot by design.
-- **Boot animation** asset rotation ships in the next build; current
-  animation renders in the portrait framebuffer for the first seconds.
+- **Boot animation** in v7 is rebuilt at panel-exact 2136×3200 (pre-rotated
+  for the landscape grip); final visual confirmation rides the owner's next boot.
+- **Termux bootstrap fails** and **Settings → Developer Options crashes** —
+  under diagnosis, evidence protocol in [CRASH-APPS.md](docs/CRASH-APPS.md).
 
 ## 🧭 The journey
 

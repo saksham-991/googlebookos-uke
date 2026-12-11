@@ -74,6 +74,29 @@ Android 14+, the in-guest `logcat` command is effectively dead for other
 apps' logs (permission restrictions return empty output). Use the screenshot
 (step 1) or `adb` from a host computer (step 2).
 
+## Additional affected apps (found during v5/v6 device testing)
+
+| App | Symptom (owner-reported) | Status |
+|---|---|---|
+| Termux (GitHub v0.118.x APK) | Installs, then "unable to bootstrap" red banner naming the hardcoded prefix path; app closes | Under diagnosis — see below |
+| Settings → Developer Options | Entry appears after 7× Build-number taps; tapping it crashes the Settings app instantly | Under diagnosis |
+
+**Termux findings so far:** the APK is the official GitHub build (not Play
+Store), which eliminates the Play-variant theory. Stock and GSI
+`plat_sepolicy.cil` were compared directly: the `untrusted_app`
+app-data execute rules are **identical** in both, so a simple plat-policy
+difference is falsified. Remaining candidates: bootstrap *download*
+failure inside the guest network stack, or Android-17-GSI-specific exec
+rules beyond the compared lines. The verbatim banner text is the
+discriminator (download-failure text vs permission/exec text are disjoint)
+— screenshot it in full on next boot, plus whether closing is instant or
+delayed. No fix is claimed until that text lands.
+
+**Developer Options:** instant crash on tap favors a fragment/service
+instantiation failure (a service the ChromeOS Settings expects that the
+stock vendor does not provide) over permission flows. Screenshot any
+dialog and note instant-vs-after-scroll; the crash text names the class.
+
 ## What happens next
 
 Attach the Step-1 screenshot (and Step-2 logs if captured) to the issue.
