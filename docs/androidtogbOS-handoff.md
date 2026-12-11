@@ -178,3 +178,42 @@ Reference values from stock crDroid (for comparison):
 audio policy source `/vendor/etc/audio/sku_cliffs/audio_policy_configuration.xml`,
 services `usb`/`android.hardware.usb.IUsb/default` registered,
 `ro.boot.product.vendor.sku=cliffs`.
+
+
+---
+
+## UPDATE 2026-12-11 v5/v6.2 — READ FIRST (supersedes older status above where they conflict)
+
+Owner plan: once Termux works, load THIS handoff inside gbOS Termux and chair drives remaining fixes (audio, keyboard, Developer Options, Diagnostics/Task Manager, OpenCode setup) from inside the guest with a real shell.
+
+Termux fix to install OVER the preinstalled/system Termux (same signer, no uninstall possible/needed, NO DSU reinstall):
+`Termux-patched-v0.118.0-dynamic-v62.apk` in Download — GitHub v1.1.6 asset SHA-256 ed832dce02e1e89edca8dd948d087b8e0f65bbacd7054e75683e3c2a1b642e33 (30888415 B), critique-clean after six-seat review loops R43-R51.
+V6.2 = dynamic user-10 prefix + binPath override + force-select login + linker64 fallback + descriptor-fixed login rewrite (signpost FIXLOGIN_RAN + LD/PATH exports) + background corrected sweep (head-first texts/shebangs, ELF RUNPATH NUL-pad + corrupted-segment repair, symlinks, apt.conf.d writer incl. Sandbox root + Pre/Post hooks, atomic marker) + installer-site truncated-tree wipe/re-extract. Bootstrap library untouched.
+First launch may run the sweep in background (seconds). If a truncated-tree wipe triggers, first launch may show an error text — reopen Termux once (re-extraction at activity start), prompt should follow. Under the linker64 primary the FIXLOGIN_RAN signpost may not print (login body skipped) — prompt itself is the success signal.
+
+Once a shell prompt appears inside gbOS Termux, run and report outputs verbatim:
+```sh
+id; echo "PREFIX=$PREFIX"; echo "PATH=$PATH"; echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH"
+head -1 $PREFIX/bin/login; ls -l $PREFIX/bin/login $PREFIX/bin/sh $PREFIX/bin/pkg $PREFIX/bin/dpkg
+cat $PREFIX/etc/apt/apt.conf.d/99-gbos.conf 2>/dev/null
+ls -l /system/etc/audio_policy_configuration.xml /vendor/etc/audio/sku_cliffs/audio_policy_configuration.xml 2>/dev/null
+getprop ro.vendor.audio.sku
+which ls; which pkg; ls --version | head -1
+pkg update; echo PKG_EXIT=$?
+```
+OpenCode setup inside working Termux (after pkg stages pass):
+```sh
+pkg install nodejs git
+# NOTE: plain `npm i -g opencode-ai` is broken upstream on Termux (launcher hands arm64 a Linux-x64 binary - opencode#21043). Use the native deb route instead:
+#   download opencode-aarch64.deb from guysoft/opencode-termux v0.2.1 release in Termux, then:
+dpkg -i opencode-aarch64.deb
+opencode --version
+# Before long sessions: Termux App info -> Battery -> Unrestricted
+```
+Then chair steers: speaker four-corner tests (portrait+landscape), audio dumps, keyboard input checks, Developer Options crash logcat (`logcat -b crash -d` / `logcat -d | tail -200` around repro), all from inside the working shell. No DSU reinstall for any of this. Root (`su`) inside the DSU requires the owner's separate Magisk track — OpenCode itself needs no root.
+
+## Update — Termux v6.8 shipped (GitHub v1.2.0, 12 Dec 2026)
+- Install `termux_gbOS_patched.apk` OVER Termux (same signer). No DSU reinstall. If a wipe-heal message shows on first launch, reopen once.
+- Confirm naturally: prompt appears, `ls`, `pkg update`. First `pkg install` of a new package may need one `dpkg --configure -a` retry (maintainer-script window, documented).
+- `su`/`sudo`/`tsu` are defined/graceful; real root needs Magisk in this DSU (owner track). `termux-setup-storage` is patched (--user 10); verify ~/storage appears.
+- Separate app `su_shell_gbOS.apk` (minimal Magisk root shell, ≤5MB) follows once v2 is clean — grant it root in Magisk after installing Magisk yourself.
