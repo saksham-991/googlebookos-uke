@@ -87,6 +87,14 @@ sparse sanity), and ends with a source-untouched SHA-256 proof.
 - **Boot animation** asset rotation ships in the next build; current
   animation renders in the portrait framebuffer for the first seconds.
 
+## 🧭 The journey
+
+First documented GooglebookOS port to Xiaomi Pad 7 — built as a DSU on
+free-tier models in ~15 hours, with the owner hands-on for installs and boot
+tests only (~1–2 h). The three findings (VM engine proof, gsid
+footer-at-end semantics, rotation-as-state), the full evidence timeline,
+and every number behind the claims: **[docs/JOURNEY.md](docs/JOURNEY.md)**.
+
 ## License
 
 See [LICENSE](LICENSE). Build scripts and documentation are original work;
