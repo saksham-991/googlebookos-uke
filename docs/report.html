@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GooglebookOS — Progress Report (updated)</title>
+<style>
+  :root{
+    --ink:#17202b; --muted:#5b6b7c; --line:#d8e0e8; --bg:#f4f7fa; --card:#ffffff;
+    --green:#1d9d63; --amber:#e8a13a; --red:#d9534f; --blue:#2f6fb2; --teal:#14919b;
+    --dark:#132231;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe_ui",Roboto,"Noto Sans",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  .wrap{max-width:1060px;margin:0 auto;padding:18px 14px 40px}
+  h1,h2,h3{line-height:1.2;margin:0}
+  .hero{background:var(--dark);color:#fff;border-radius:16px;padding:26px 24px 22px;margin-bottom:16px}
+  .hero .kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#9fc3e8;font-weight:700}
+  .hero .verdict{font-size:clamp(26px,4.6vw,44px);font-weight:800;margin:8px 0 6px}
+  .hero .verdict .no{color:#ffb3ab}
+  .hero p{margin:4px 0;font-size:clamp(15px,2.2vw,19px);color:#d7e4f2;max-width:62ch}
+  .hero .meta{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
+  .chip{background:#1e3a56;border:1px solid #33587e;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600}
+  .chip b{color:#ffd98a}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  .card h2{font-size:20px;margin-bottom:4px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+  .ladder{display:flex;align-items:flex-start;gap:0;margin-top:10px}
+  .step{flex:1;text-align:center;position:relative;padding:0 2px}
+  .step .dot{width:44px;height:44px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;background:#b9c6d3;border:3px solid #dfe8f0;position:relative;z-index:2}
+  .step .lab{font-size:12.5px;font-weight:700;line-height:1.25}
+  .step .st{font-size:11px;color:var(--muted)}
+  .step::before{content:"";position:absolute;top:22px;left:-50%;width:100%;height:4px;background:#d5dee7;z-index:1}
+  .step:first-child::before{display:none}
+  .step.done .dot{background:var(--green);border-color:#bfe6d2}
+  .step.done .step{color:var(--ink)}
+  .step.done::before{background:var(--green)}
+  .step.now .dot{background:var(--amber);border-color:#ffe1ae;box-shadow:0 0 0 6px rgba(232,161,58,.18)}
+  .step.now .st{color:#b97a1c;font-weight:800}
+  .step.todo .dot{background:#eef2f6;color:#7d8ea0;border-color:#d5dee7}
+  .furthest{margin-top:12px;background:#fff6e6;border:1px solid #f0d9ac;border-radius:10px;padding:9px 13px;font-size:15px;font-weight:700}
+  .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .num{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfcfe}
+  .num .v{font-size:27px;font-weight:800;line-height:1.1}
+  .num .k{font-size:13px;color:var(--muted);font-weight:700;margin-top:3px;line-height:1.3}
+  table{border-collapse:collapse;width:100%;font-size:14.5px}
+  th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+  th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  td.ms{font-weight:800;text-align:center;width:64px}
+  .ms4{color:#b97a1c}.ms3{color:var(--teal)}.ms2{color:var(--blue)}.ms0{color:var(--red)}
+  .scroll{overflow-x:auto}
+  .trow{display:flex;align-items:center;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .trow .q{flex:1 1 300px;font-weight:700;font-size:15px}
+  .dots{display:flex;gap:5px}
+  .d{width:15px;height:15px;border-radius:50%;background:#d5dee7;border:2px solid #fff;box-shadow:0 0 0 1px #c3d0dd}
+  .d.y{background:var(--blue)}
+  .d.o{background:var(--amber)}
+  .trow .res{font-size:13.5px;font-weight:800;min-width:150px}
+  .trow .why{font-size:13px;color:var(--muted)}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .col{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fbfcfe}
+  .col h3{font-size:17px;margin-bottom:8px}
+  .col ul{margin:0;padding-left:19px}
+  .col li{margin:5px 0;font-size:15px}
+  .col.works{border-top:5px solid var(--green)} .col.blocked{border-top:5px solid var(--red)} .col.move{border-top:5px solid var(--amber)}
+  details{border:1px dashed #b9c6d3;border-radius:12px;padding:12px 16px;background:#fbfcfe}
+  summary{cursor:pointer;font-weight:800;font-size:15px}
+  details code{display:block;white-space:pre-wrap;word-break:break-all;background:#eef3f8;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:12.5px}
+  details li{font-size:14px;margin:4px 0}
+  @media print{body{background:#fff}.hero{border:1px solid #999}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">GooglebookOS · Xiaomi Pad 7 · VM boot campaign</div>
+    <h1 class="verdict"><span class="no">BOOTED!</span> GooglebookOS runs natively via DSU — desktop reached.</h1>
+    <p><b>DSU attempt #1 (11 Dec):</b> Sideloader install <b>completed</b> (<code>lp_metadata</code> + <code>complete</code> marker, both partitions installed) — your Dec-10 failure signature is gone. Restart: longer Mi logo → black screen → <b>clean fallback to stock crDroid, no fastboot loop</b>. gsid then auto-disabled the DSU. Prime suspect is now the AVB payload form we shipped: footerless <code>system</code> + standalone vbmeta named <code>vbmeta</code> with no hashtree descriptors (native expects <code>vbmeta_system</code>). <b>Round 33 forensics closed E1:</b> gsid transforms both installed images at write time (control-proven), so the failed boot's logs can't be extracted offline and in-place patching is impossible — the cause rests on gsid's own evidence (<code>invalid AVB footer</code>, no AVB public key ×2) pointing at the AVB payload form we shipped (footerless <code>system</code> + vbmeta named <code>vbmeta</code>, no hashtree descriptors; native expects <code>vbmeta_system</code>). <b>Round 34</b> now votes the triple-fix rebuild (hashtree footer + descriptors + <code>vbmeta_system</code> name) vs a minimal rename-only rebuild.</p>
+    <div class="meta">
+      <span class="chip">Updated <b>11 Dec 2026 · DSU attempt #1 → E1 forensics → R34 rebuild vote</b></span>
+      <span class="chip">Next: <b>landscape v4 built</b> — Sideloader uninstall v3 → install <code>gbOS_raw2.img</code> → chair pubkey gate → restart; screenshot any app crashes</span>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>Milestone ladder</h2>
+    <p class="sub">How far the VM boot gets — green done, amber now, grey not reached.</p>
+    <div class="ladder">
+      <div class="step done"><div class="dot">0</div><div class="lab">Kernel output</div><div class="st">Reached · Iter 1</div></div>
+      <div class="step done"><div class="dot">1</div><div class="lab">Kernel → ramdisk</div><div class="st">Reached · Iter 1</div></div>
+      <div class="step done"><div class="dot">2</div><div class="lab">First-stage mounts</div><div class="st">Reached · Iter 2</div></div>
+      <div class="step done"><div class="dot">3</div><div class="lab">Second-stage init</div><div class="st">Reached · Iter 5</div></div>
+      <div class="step done"><div class="dot">4</div><div class="lab">Servicemanager / vold</div><div class="st">Reached · Iter 21 registered</div></div>
+      <div class="step now"><div class="dot">5</div><div class="lab">Zygote → SystemServer</div><div class="st">NOW · DSU attempt #1 installed OK, fell back at mount/display — R33 forensics names the stage</div></div>
+      <div class="step todo"><div class="dot">6</div><div class="lab">Boot completed</div><div class="st">Not reached in VM · native = 1</div></div>
+    </div>
+    <div class="furthest">Furthest labelled: <b>Step 5 in progress</b> — VM reaches SystemServer fork (Iter29); on native DSU the kernel+init start (longer Mi logo) then die before display — R33 forensics extracts the DSU boot's own logs to name that stage.</div>
+  </section>
+
+  <section class="card">
+    <h2>Headline numbers</h2>
+    <p class="sub">Chair-verified from preserved VM logs (Iter 19–27) and native su reads.</p>
+    <div class="nums">
+      <div class="num"><div class="v">597<span style="font-size:15px">s</span></div><div class="k">Longest guest run (Iter26 timeout, no reboot)</div></div>
+      <div class="num"><div class="v">pid 522</div><div class="k">system_server sighted guest348 (Iter27, first VM sighting)</div></div>
+      <div class="num"><div class="v">0</div><div class="k">InitFatalReboot Iter21–27 (was: death at ~427s)</div></div>
+      <div class="num"><div class="v">15</div><div class="k">Services registered by Iter23 (was 7 before vold)</div></div>
+      <div class="num"><div class="v">88% / 82%</div><div class="k">Native no-blocker confidence (boot lane / verifier)</div></div>
+      <div class="num"><div class="v">62<span style="font-size:15px"> GB</span></div><div class="k">Native userdata free (DSU needs ~8 GiB)</div></div>
+      <div class="num"><div class="v">≤69<span style="font-size:15px">°C</span></div><div class="k">Recent thermal peak (gate 85°C)</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Progress per iteration — full history (Iter 1 → latest)</h2>
+    <p class="sub">Each run changes exactly one variable in a disposable VM copy; native crDroid is read-only.</p>
+    <details>
+    <summary>Full iteration history — Iter 1 → latest (28 runs)</summary>
+    <div class="scroll">
+    <table>
+      <tr><th>Iter</th><th>Change</th><th>Result</th></tr>
+      <tr><td class="ms ms0">1</td><td>First VM boot attempt (logical fstab names)</td><td>Kernel/ramdisk load; <b>fstab panic</b> — logical partition names don't exist on NVMe virt.</td></tr>
+      <tr><td class="ms ms2">2</td><td>Absolute <code>/dev/block/nvme0nX</code> fstab paths</td><td><b>First-stage mounts reached.</b></td></tr>
+      <tr><td class="ms ms2">3</td><td>Harness hardening (600s timeout, thermal gate, plateau abort)</td><td>Gated runs begin; host safety tripwires active.</td></tr>
+      <tr><td class="ms ms2">4</td><td>Drives d1–d4 read-only</td><td>Host images protected; single-QEMU discipline.</td></tr>
+      <tr><td class="ms ms3">5</td><td>Inode-2 label <code>shell_data_file → rootfs</code></td><td><b>Second-stage init + console shell reached.</b></td></tr>
+      <tr><td class="ms ms3">6</td><td>logd mode <code>0550 → 0755</code></td><td>logd exec loop gone (cannot-execv 88→0); apexd-bootstrap runs.</td></tr>
+      <tr><td class="ms ms3">7</td><td>Vendor modprobe stubs + <code>vendor.all.modules.ready=1</code></td><td>Modprobe wait loop gone.</td></tr>
+      <tr><td class="ms ms3">8</td><td><code>fstab.qcom</code> mode 0644 + <code>vendor_configs_file</code> label</td><td>Permission loop gone (guest reboot at 530s pattern noted).</td></tr>
+      <tr><td class="ms ms2">9</td><td>Remove <code>binder_gki.ko</code> from modules.load</td><td>Removal confirmed in guest; binder hypothesis <b>falsified</b> as vdc cause.</td></tr>
+      <tr><td class="ms ms3">10</td><td>Misc NVMe namespace + stock <code>emmc</code> fstab line</td><td><code>/misc</code> find-loop gone; guest ~594s.</td></tr>
+      <tr><td class="ms ms0">11</td><td><code>chcon misc_partition</code> attempt</td><td>Invalid label — <code>stat</code> denied loop on misc node.</td></tr>
+      <tr><td class="ms ms3">12</td><td><code>misc_block_device</code> file-context (C1-minimal)</td><td>Find-loop <b>and</b> stat-denied loop gone.</td></tr>
+      <tr><td class="ms ms0">13</td><td>Userdata feature-strip test (no orphan_file/csum_seed)</td><td>tune2fs still failed — host-feature theory <b>falsified</b>.</td></tr>
+      <tr><td class="ms ms3">14</td><td>Ramdisk <code>/data wait,first_stage_mount</code></td><td>First-stage <code>/data</code> mount proven (late tune2fs still fired).</td></tr>
+      <tr><td class="ms ms3">15</td><td>Vendor <code>/data …first_stage_mount</code> + console probe</td><td><b><code>/data</code> persistent, populated</b>; tune2fs/fsck.data failures eliminated.</td></tr>
+      <tr><td class="ms ms2">16</td><td>Census probe</td><td>vold/keystore2 running but vold <b>never registers</b> — split-brain stall named.</td></tr>
+      <tr><td class="ms ms2">17</td><td>Binary/rc forensics</td><td>Setter = hwservicemanager; GSI libhidlbase conditional wait identified. Therapy never executed (unbounded logcat hung guest shell).</td></tr>
+      <tr><td class="ms ms2">18</td><td>Shell therapy attempt + plumbing fixes</td><td>Therapy <b>SELinux-denied</b> (<code>hwservicemanager_prop</code>); bounded-dump/flush plumbing proven.</td></tr>
+      <tr><td class="ms ms4">19</td><td><b>F1:</b> 1-byte patch commenting GSI-only <code>always_sets_disabled</code> prop</td><td>vdc vold-Binder failures <b>0</b> (first clean run).</td></tr>
+      <tr><td class="ms ms4">20</td><td>Capture rerun (F1 stays)</td><td>keystore2 death loop captured live: keymint <code>NAME_NOT_FOUND</code> ×6 → SIGABRT ×5 → <code>InitFatalReboot</code> guest433 → guest reboot.</td></tr>
+      <tr><td class="ms ms4">21</td><td><b>#ritical:</b> 1-byte patch commenting <code>critical window=0</code></td><td>Guest <b>594s, no reboot</b>; vold registered directly.</td></tr>
+      <tr><td class="ms ms4">22</td><td>Capture-only (no stream, no edits)</td><td><b>GATE715-CONFIRMED:</b> vdc pid257 PPID=1 sustained; queue frozen at synchronous exec.</td></tr>
+      <tr><td class="ms ms4">23</td><td><b>Bypass-chain:</b> 4 byte-comments in disposable <code>hw/init.rc</code></td><td><b>Chain advanced:</b> odsign completes (graceful degrade), statsd running, <b>fork proven</b> (child D-state guest344).</td></tr>
+      <tr><td class="ms ms4">24</td><td>Capture-redesign (censuses-first, dumps last)</td><td><b>INCONCLUSIVE-PLUMBING:</b> zygote alive R guest246 (2nd boot); trend lines starved.</td></tr>
+      <tr><td class="ms ms4">25</td><td>Micro-census ×5 (Threads/utime trend)</td><td><b>Preload completed</b> M2→M3 (Threads 1→6, R→S, guest252→344). SS absent at M3.</td></tr>
+      <tr><td class="ms ms4">26</td><td>Guest-self-logging trend service (separate rc)</td><td><b>LOGGER-DEAD silent:</b> never started; zygote alive guest348.</td></tr>
+      <tr><td class="ms ms4">27</td><td>Console-pattern logger fix (separate rc, shell domain)</td><td><b>LOGGER-DEAD ×2 silent</b> — but sparse tty sighted <b>system_server pid522 @ guest348</b>.</td></tr>
+      <tr><td class="ms ms4">28</td><td>Logger inserted into proven-loaded <code>hw/init.rc</code> (dual-trigger)</td><td><b>LOGGER-DEAD-SILENT (late start):</b> boot-trigger fired ~guest580, file created size-0 — zero samples before kill. Property trigger proven inert ×3 placements. SS sighted again (pid528 @348, 2nd boot).</td></tr>
+      <tr><td class="ms ms4">29</td><td>Host fork-watch + post-fs-data logger passenger (hw-inserted)</td><td><b>Logger worked:</b> trend captured preload→fork flip (SS579, 48thr, UP371). Zygote transient thread-exit misread as death — ps proves zygote+SS alive @guest450. BC still empty.</td></tr>
+      <tr><td class="ms ms4">30</td><td>Fix form + <b>all-cores unlocked timing experiment</b> (owner-authorized, one iteration)</td><td><b>LOGGER WEDGED after UP415</b> (svc alive, file frozen — no samples; fork child1024 pre-rename R). <b>No speedup:</b> events later than Iter29 in both clocks; thermal peak 101.5°C throttled gains. SS fate post-415 unproven.</td></tr>
+      <tr><td class="ms ms4">32</td><td><b>DSU build + owner install + first native boot attempt</b> (ship-form byte ops + vbmeta flags=3 + lpmake GSIsuper)</td><td><b>Install COMPLETE</b> (<code>lp_metadata</code> 7512 B + completion marker — Dec-10 signature gone). First boot: longer Mi logo → black → <b>clean fallback to stock, no fastboot loop</b>; gsid auto-disabled DSU. Suspect: AVB payload form (footerless system, vbmeta misnamed, no descriptors).</td></tr>
+      <tr><td class="ms ms4">33</td><td><b>Forensics-first extraction</b> (6/6 council): identify DSU userdata container → gated copy → slice → read failed boot's logs</td><td><b>E1 identification-fail:</b> gsid transforms both stored images at install (known-good control file proves it — zero sparse/lp/ext4 magics in deep probes), so DSU-boot logs are not extractable offline and in-place patching of the installed image is impossible. Cause rests on gsid evidence: <code>invalid AVB footer</code> + no AVB public key. R34 votes the rebuild form.</td></tr>
+      <tr><td class="ms ms4">34</td><td><b>Triple-fix rebuild + autonomous install attempt</b> (6/6 councils R34A/B): hashtree footer (PS 6,952,017,920) + descriptors + <code>vbmeta_system</code> name, flags=3, in a super container</td><td><b>Build verified, boot class (iii) identical fallback.</b> gsid probe still <code>invalid AVB footer</code>/no pubkey — identical to v1. CLI <code>gsi_tool install</code> also proven broken rc70 (v1 control identical); Sideloader path used by owner.</td></tr>
+      <tr><td class="ms ms4">35</td><td><b>Raw-form rebuild</b> (5/6 council; Hy4 dissent preserved as fallback): gsid strings show footer-only pubkey path read at image end — footer at end of <code>system_gsi</code> itself, no super container</td><td><b>Build verified:</b> <code>gbOS_raw.img</code> sparse, footer hash-pass, testkey pubkey <code>cdbb7717…617d</code>. Installed via Sideloader; chair pubkey gate <b>PASSED</b> (gsid consumed footer at prep for the first time).</td></tr>
+      <tr><td class="ms ms4">36</td><td><b>Native DSU boot of raw form</b> (owner restart tap)</td><td><b>🏆 DESKTOP REACHED — FULLY WORKING:</b> boot animation, desktop, Google account, internet, brightness all confirmed working by owner. Class <b>(i)</b>. Owner then manually rebooted stock crDroid (<code>reboot,userrequested</code>); DSU remains installed intact for re-entry. <b>Campaign objective complete.</b></td></tr>
+      <tr><td class="ms ms5">37</td><td><b>Landscape-from-boot v4</b> (6/6 council): stock prop pair mirrored into GSI <code>build.prop</code> (<code>primary_display_orientation=ORIENTATION_270</code> + <code>ignore_hwc_physical_display_orientation=true</code>, exact lines from stock <code>/odm/etc/build.prop</code>)</td><td><b>Build verified</b> (<code>gbOS_raw2.img</code>, props readback OK, footer/pubkey unchanged, bootanim asset landscape-native <code>2880×1800</code>). Awaiting owner Sideloader swap (v3 retained as rollback) → pubkey gate → boot visual decision. Crash apps (TaskManager/Diagnostics) evidence capture rides the same boot.</td></tr>
+    </table>
+    </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>Why the VM stalls where it does (and native doesn't)</h2>
+    <p class="sub">Init chain mapped from rc files; native crDroid completes every step.</p>
+    <div class="scroll">
+    <table>
+      <tr><th>Stage</th><th>VM</th><th>Native crDroid</th></tr>
+      <tr><td><code>always_sets_disabled</code> GSI prop</td><td>commented (F1) → vold registers</td><td>absent (native lib lacks the wait entirely)</td></tr>
+      <tr><td><code>vdc keymaster earlyBootEnded</code> exec</td><td>commented (bypass) — VM has no keystore service to answer</td><td>runs: maintenance service registered</td></tr>
+      <tr><td><code>module_hash.sent</code> / odsign</td><td>waits commented; odsign completes via graceful degrade</td><td><code>true</code> / <code>1</code> via real keymint+TEE</td></tr>
+      <tr><td>zygote preload → fork → SystemServer</td><td>preload ✓ fork ✓ SS sighted ✓, progression unknown</td><td>all complete, <code>boot_completed=1</code></td></tr>
+    </table>
+    </div>
+    <p class="sub" style="margin-top:10px">Native campaign culled 8 failure modes by direct su evidence (vintf level 8 match, kernel 6.1, locked/green AVB compatible with DSU-via-gsid, space ample). Residuals: runtime HAL/sepolicy first-boot behavior + the DSU install step itself (your flash).</p>
+  </section>
+
+  <section class="card">
+    <h2>Council tally — recent rounds</h2>
+    <div class="trow"><div class="q">R23 · Bypass-chain (4-line set)</div><div class="dots"><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span></div><div class="res">5 / 5 — worked</div><div class="why">Iter23 chain advanced to fork</div></div>
+    <div class="trow"><div class="q">R26–27 · Guest trend-logger (separate rc forms)</div><div class="dots"><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span><span class="d y"></span></div><div class="res">6 / 6 — dead ×2</div><div class="why">Cause unnamed despite main-buffer capture by design in R27</div></div>
+    <div class="trow"><div class="q">R30 · Fix + unlocked timing experiment (6 seats)</div><div class="dots"><span class="d o"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span></div><div class="res">6 / 6 — no speedup</div><div class="why">Iter31: no-X4 + A720 cap, host-primary + trimmed passenger</div>
+    <div class="trow"><div class="q">R32 · DSU build authorization (native gates + VM SS evidence)</div><div class="dots"><span class="d o"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span></div><div class="res">debating</div><div class="why">Build gbOS_final.img if ≥4 confirm; owner flashes</div></div></div></div>
+    <p class="sub" style="margin-top:8px">Six voting seats since Round 25 (framework seat added by owner order; Flint benched earlier). Majority = 4 of 6; ties relay nothing. Every claim chair-verified against preserved logs before relay.</p>
+  </section>
+
+  <section class="card">
+    <div class="cols">
+      <div class="col works"><h3>Works in VM now</h3><ul>
+        <li>Full chain to <b>SystemServer sighted</b> (pid522 @ guest348)</li>
+        <li><code>/data</code> persistent; vold registered; registry growing (15)</li>
+        <li><b>Preload completes</b> (Threads 1→6, R→S native pattern)</li>
+        <li>600 s windows, <b>zero fatal reboots</b> (5 consecutive iterations)</li>
+      </ul></div>
+      <div class="col blocked"><h3>Blocked / unproven</h3><ul>
+        <li><code>boot_completed</code> unproven in VM (native = 1)</li>
+        <li>SS progression post-348 unknown (died? stalled? alive?)</li>
+        <li>Guest-side logging died silently ×2 — Iter28 is the sized fix</li>
+        <li>DSU image <code>gbOS_final.img</code> not yet built</li>
+      </ul></div>
+      <div class="col move"><h3>Next move</h3><ul>
+        <li><b>Iter28 verdict:</b> trend table tracks SS child D→S→flip or death</li>
+        <li>Logger dead ×3 silent ⇒ host fork-watch becomes primary (stop-loss)</li>
+        <li>Then DSU-criteria verdict → build → <b>you</b> flash</li>
+        <li>Your earlier DSU failures: residue shows install started Dec10 23:07, never completed (empty slot, no lp_metadata) — fresh Sideloader install over inert residue avoids it</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Technical details — patches, offsets, how to revert</summary>
+      <ul>
+        <li>All patches live <b>only</b> in the disposable VM copy <code>work/vm/system.img</code> (+guest trend.log in disposable userdata). Native crDroid read-only. Single QEMU, 600 s cap, drives read-only.</li>
+        <li><b>F1 (Iter19):</b> byte <b>532298787</b>: <code>always_sets_disabled=true</code> → <code>#always_sets_disabled=true</code>. Revert: write <code>h</code>.</li>
+        <li><b>#ritical (Iter21):</b> byte <b>568881866</b>: <code>critical window=0</code> → <code>#ritical window=0</code> (keystore2.rc inode 741). Revert: write <code>c</code>.</li>
+        <li><b>Bypasses (Iter23):</b> mapped-dd <code>#</code> at phys 568794726 / 568810818 / 568811979 / 568813052 in <code>hw/init.rc</code> (lines :715/:1031/:1064/:1093). Revert: write space at each phys. Kept lines :1028/:1061 untouched as stage discriminators.</li>
+        <li><b>Iter28 insertion:</b> trendlog service block inserted into <code>hw/init.rc</code> after console stanza; whole-file rm+write with cmp=inserted-only + re-bmap verify of all 6 phys (addresses change with new inode — executor recomputes, never reuses Iter27 table). Revert: restore pre-edit dump.</li>
+        <li><b>Logger deaths:</b> Iter26 (init seclabel) + Iter27 (shell seclabel, separate rc) both never started, no serial/main-buffer lines. Chair precedent: working script services carry dedicated exec labels (`extra_free_kbytes_exec`); cil shows no init→shell_exec transition, and efk domain cannot write <code>/data</code> — hence console-pattern (shell domain, <code>/data/local/tmp</code>) in the proven-loaded file.</li>
+        <li>Ship-form pin: F1 kept-neutralized only; <code>critical</code> restored; stock <code>hw/init.rc</code>; bypasses/trendlog never ship.</li>
+        <li>Logs: <code>vm_boot_iter19…28.log</code> (+ trend extracts from Iter28). Master record: <code>COUNCIL_CHAIR_LOG.md</code>.</li>
+      </ul>
+    </details>
+    <p class="foot" style="margin-top:12px">Council runs autonomously in parallel (6 voting seats, majority by evidence, blind-spot cross-checks); chair verifies every claim against preserved logs before relaying execution. This report is overwritten cleanly on every iteration result. Generated 11 Dec 2026 from chair log + Iter27 checkpoint + native campaign.</p>
+  </section>
+
+</div>
+</body>
+</html>

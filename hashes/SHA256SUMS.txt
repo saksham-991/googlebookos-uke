@@ -1,0 +1,14 @@
+# SHA-256 publication hashes — GooglebookOS uke (Xiaomi Pad 7)
+# Computed 2026-12-11. Verify downloads/builds against these before installing.
+#
+# Input (official Google GSI system.img, 6884909056 bytes — never committed
+# to this repo; download from Google and confirm it hashes to this value):
+b1aa04ff6d8d93ecb1708460a6f6c09cd0eaa52750453187c80f1c0bf52151ea  system.img (GSI input)
+#
+# Built outputs (sparse Android images, 5118313800 bytes each):
+fec93b47e909fe43d762e6668e80526444d7f6185936d67fc49d3c7e869237dc  gbOS_raw2.img (v4 landscape, this repo's release)
+6a954e1c205f9019d990205d1e4c465365fb3646840884cd714fd1be3f493064  gbOS_raw.img (v3, proven desktop boot)
+b89841ecbb634bf9c19ba6403487a747a3a18d0729060a27f4505af1cb1ffcb8  gbOS_final2.img (v2 super — superseded, boot-failed)
+#
+# AVB signing public-key fingerprint (AOSP testkey, NOT a file hash):
+#   cdbb77177f731920bbe0a0f94f84d9038ae0617d

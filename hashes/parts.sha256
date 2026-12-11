@@ -1,0 +1,7 @@
+# Release part hashes — gbOS_raw2.img split into 3 equal parts (1706104600 bytes each)
+# Verify each part after download:  sha256sum -c parts.sha256
+79ca3e70db28d33c594835267824fde967bd3d75644c75012065fe044f0d1532  gbOS_raw2.img.part-aa
+c058021591d7e13f8c4cd3cfdae8321e3ef31841e93d47a87f6c6c519719c224  gbOS_raw2.img.part-ab
+1cf95217eb1ba3ee996912f14d4d784efd7dd0fac2db2f60cfbab66c7defa051  gbOS_raw2.img.part-ac
+# Reassembled image (5118313800 bytes) must hash to:
+# fec93b47e909fe43d762e6668e80526444d7f6185936d67fc49d3c7e869237dc  gbOS_raw2.img
