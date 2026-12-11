@@ -13,6 +13,7 @@ b89841ecbb634bf9c19ba6403487a747a3a18d0729060a27f4505af1cb1ffcb8  gbOS_final2.im
 8f4efc60a797048951662554a384971fc4325412fddbe116ab6fa9c7877da865  gbOS_raw4.img (v6 + bootanim rebuild — trim defect, superseded)
 af3360155153086cecd8ff7630e25aec7ef0cd4455a8b5bdf6823957290e7e76  gbOS_raw5.img (v7 trim-regen exact-res bootanim — current build)
 340910b5a8df0756817c829e7c0a6b9f9a4294e2168e5cb2796513c1815cd2f3  Termux-patched-v0.118.0.apk (v0.118.0 + HSUM guard stub; signer cert SHA-256 25965255bd025260dff8efeb0c7d4c25ae0720676e62fc6384e04e2cf7f3ccfe)
+a1751302647ed93358a6ba9878b255d2cd0c949bc1d87a67cb547fb9d292785a  gbOS_overhaul.img (v1.1 overhaul: landscape lock + stored exact-res bootanim CW flip + patched Termux preinstall + audio SKU bake)
 #
 # AVB signing public-key fingerprint (AOSP testkey, NOT a file hash):
 #   cdbb77177f731920bbe0a0f94f84d9038ae0617d
