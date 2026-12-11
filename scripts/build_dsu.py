@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ============================================================================
+# LEGACY / SUPERSEDED (2026-12-11): this early staging approach built a
+# super-container DSU image. Both super attempts (v1 footerless, v2 triple-fix)
+# installed but failed to boot — gsid reads the AVB footer at the end of the
+# uploaded image, which a super container hides. The shipping form is the
+# raw single-partition image built by scripts/build-raw-v4.sh. Kept for
+# research history; do not use for installation. See docs/ARCHITECTURE.md.
+# ============================================================================
 """Build a DSU-ready single-system GSI staging tree from extracted Googlebook donor partitions.
 
 Run as the normal (app) user. Files in the staging tree stay app-owned so they can

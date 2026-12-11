@@ -1,0 +1,119 @@
+# gbOS Owner Guide — Xiaomi Pad 7 (uke)
+
+gbOS is a ChromeOS GSI that runs as a **DSU (Dynamic System Updates)** guest on stock
+Android: it installs alongside stock, boots on demand, and leaves stock untouched.
+This guide covers building, installing, verifying, booting, and exiting gbOS.
+Follow the steps in order — several checks exist because earlier attempts failed
+instructively, and the checks below are how you avoid repeating them.
+
+## Prerequisites
+
+| Requirement | Notes |
+|---|---|
+| Device | Xiaomi Pad 7 (`uke`); SM8635-family SoC per device tree |
+| Bootloader | Unlocked (required for DSU) |
+| Stock system | Stock Android on the primary slot, booting normally |
+| Root (`su`) | Optional — only used for the pre-restart verification reads |
+| Sideloader app | Required for install/uninstall/restart (see Install) |
+| Input image | Official GSI `system.img`; its SHA-256 is recorded in `hashes/` in this repo — verify yours matches before building |
+| Build machine | Any Linux host, **or this tablet itself via Termux** |
+| Disk space | ≥ 20 GB free for intermediate and output images |
+| Tools | `bash`, `python3`, `avbtool`, `e2fsprogs` (`debugfs`, `e2fsck`), Android sparse-image tools (`simg2img`/`img2simg`) |
+
+## Build
+
+Run the scripted build from the repo root:
+
+```sh
+scripts/build-raw-v4.sh
+```
+
+The script, in order:
+
+1. Verifies the input GSI `system.img` SHA-256 against `hashes/`.
+2. Prepares the raw (non-super) ext4 system image in canonical GSI form.
+3. Injects the stock-mirrored display props (landscape primary frame, see Verify).
+4. Adds the AVB hashtree footer and vbmeta signing (flags-visible form).
+5. Writes the sparse output image and records its SHA-256 in `hashes/`.
+
+Expected outputs:
+
+| File | Description | Size |
+|---|---|---|
+| `gbOS_raw.img` | v3 raw image (portrait default) | 5,118,313,800 bytes (sparse file) |
+| `gbOS_raw2.img` | v4 raw image (landscape primary frame) | 5,118,313,800 bytes (sparse file) |
+
+Expanded physical size after sparse unpacking: **6,952,017,920 bytes** — allow
+for this on disk and in any transfer; the sparse file is what you install.
+
+## Install (Sideloader only)
+
+> **Use the Sideloader app for every DSU operation.** The command-line
+> `gsi_tool install` path is broken (exit code 70) even on a known-good control
+> image. Do not debug it; use Sideloader.
+
+1. **Uninstall any old DSU image first** (Sideloader → Uninstall), so exactly one
+   guest is installed.
+2. In Sideloader, choose **Install** and select `gbOS_raw2.img`. Wait for install
+   to complete fully.
+3. **Before tapping Restart, verify** (root shell / Termux with `su`):
+
+   ```sh
+   su -c "gsi_tool status"
+   # AVB public key (sha1) for system_gsi must read:
+   #   cdbb77177f731920bbe0a0f94f84d9038ae0617d
+   su -c "find /data/gsi -name 'lp_metadata*' -exec ls -l {} +"
+   # lp_metadata must exist (6000 bytes on the verified raw-form install; size varies by form — the gate is exists + size>0, and the partition census inside it is system_gsi + userdata_gsi only)
+   ```
+
+   If the pubkey reads `[NONE]`, or `lp_metadata` is missing: **stop — do not
+   tap Restart.** See Troubleshooting.
+4. Tap **Restart** in Sideloader. The tablet reboots into gbOS.
+5. **First boot is long — that is normal.** Cold-start artifact generation and
+   APEX mounting on first boot can take many minutes of logo/animation. Do not
+   power off or interrupt a first boot.
+
+### Outcome classes — record your timing markers
+
+Write down: **logo duration (seconds), bootanim seen? (yes/no, and for how
+many seconds), time until fallback (if any), any screen flicker or colour
+change.** These four numbers classify the boot:
+
+| Class | What you see | Meaning |
+|---|---|---|
+| (i) Desktop reached | Bootanim completes, gbOS desktop and apps work, `sys.boot_completed=1` | Success. Done. |
+| (ii) Animation, then fallback | Bootanim visible ≥ 5 s, then hang/reboot back to stock | Mount passed; a post-mount stage (display/framework) fails. Report markers. |
+| (iii) Black, then fallback | Longer logo → black (no bootanim) → long pause → stock | Early mount/prep failure. Report markers; do not retry blindly. |
+
+## Exit DSU and re-entry
+
+- **Exit to stock:** reboot the tablet (stock returns), or Sideloader →
+  Uninstall to remove the guest entirely.
+- **Re-enter gbOS:** Sideloader → Restart, or with root:
+  `su -c "gsi_tool enable"` then reboot when prompted.
+
+## Landscape verification (v4)
+
+After a class-(i) boot, check orientation **including the boot animation**:
+
+| Visual result | Interpretation / action |
+|---|---|
+| Landscape correct | Done — frame, bootanim, and apps all correct. |
+| Upside-down | The panel orientation sign is opposite on this build: note it; the fix is a single-prop flip to `ORIENTATION_90` in the next build. Do not edit props on-device. |
+| Still portrait | A framework overlay is forcing portrait over the display property. Report it; this is an overlay-lane fix, not a reason to iterate properties. |
+
+## Troubleshooting
+
+| Symptom | Cause / action |
+|---|---|
+| AVB pubkey `[NONE]` in `gsi_tool status` | Wrong image form (super-partition form is not read by gsid). Install the raw v4 image, not a super image. Do not restart into a `[NONE]` install. |
+| `lp_metadata` missing after install | Install did not complete. **Do not tap Restart.** Uninstall in Sideloader and reinstall. |
+| `gsi_tool install` fails (rc 70) | Known-broken CLI path, even for control images. Use Sideloader for install, uninstall, and restart. |
+| Fallback loop (logo → black → stock, repeatedly) | Check your outcome class and timing markers above before retrying. Class (iii) is an early mount/prep failure — reinstalling the identical image will reproduce it; record markers and report. |
+| Long black screen on first boot | Normal while cold-start work runs. Interrupt only if the tablet reboots itself back to stock (that is class (ii)/(iii)). |
+| Something unexpected | Record logo/bootanim/fallback timings from §Install and attach them to your report. Timing markers are the evidence that classifies the failure. |
+
+> Note on dissent/uncertainty: the black-screen failure class was originally
+> attributed to AVB form; a corrected-form rebuild still fell back identically,
+> which falsified that sole-cause theory and led to the raw image form that
+> boots. If your boot fails, trust the timing markers over any single theory.

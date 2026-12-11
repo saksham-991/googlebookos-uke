@@ -1,108 +1,96 @@
 # Googlebook OS for Xiaomi Pad 7 (`uke`)
 
 Port of Google's **Googlebook OS** (codename *Aluminium OS*, Android 17 desktop) to the
-**Xiaomi Pad 7 / POCO Pad X1** (`uke`, Snapdragon 7+ Gen 3 / SM7675, ARM64).
+**Xiaomi Pad 7 / POCO Pad X1** (`uke`, Snapdragon 7+ Gen 3, ARM64).
 
 > Experimental project. Not affiliated with Google, Dell, HP or Xiaomi.
-> Googlebook OS is proprietary Google software: this repository contains only build
-> scripts, patches and documentation. Donor images are downloaded from Google at
-> build time on your own machine and are never committed here.
+> Googlebook OS is proprietary Google software: this repository contains build
+> scripts, patches, documentation — and, in **Releases**, a ready-built image
+> split into parts (see below). Donor/bootloader images are never required
+> from this repo: the build starts from the official Google GSI `system.img`.
 
-## Why this exists
+## 🏆 Status: it boots
 
-- The x86_64 ports (`gbos-x86`, `gbrunch`) run the `lapis` (Intel) donor on laptops.
-- ARM64 ports already exist for other tablets/laptops — Xiaomi Pad 5 (`nabu`),
-  Galaxy Tab S7 (`t870`), Lenovo TB710FU, Surface Pro X, MateBook E Go (`gaokun3`) —
-  but none for `uke`. This repo is the `uke` equivalent, following the same
-  proven *graft the donor system onto the tablet's vendor/kernel* method.
-- We already have a mature native Linux port for this tablet
-  ([uke-linux](https://github.com/MCC45TR/uke-linux) — Fedora on a mainline 7.3 kernel).
-  This project is the other half: Google's own Android 17 **desktop** OS on the same hardware.
+| Image | Form | Result |
+|---|---|---|
+| v1 `gbOS_final.img` | super container, footerless system | Installs, **boot fails** (Mi logo → black → stock) |
+| v2 `gbOS_final2.img` | super + footer + descriptors + `vbmeta_system` | Installs, **boot fails identically** |
+| v3 `gbOS_raw.img` | **raw single-partition + hashtree footer** | ✅ **Boots to desktop** — animation, Google account, internet, brightness all working |
+| v4 `gbOS_raw2.img` | v3 + stock landscape props | ✅ Built & verified — install it for landscape-from-boot (this repo's release) |
 
-## First milestone: boot it as a DSU (no flashing!)
+The whole campaign in one sentence: **gsid reads the AVB footer at the end of
+the uploaded image file** — a super container hides it inside, the raw GSI
+form puts it exactly where gsid scans. Full evidence: [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-Phase 0 boots the donor as a **Dynamic System Update (DSU) GSI** using the
-`quartz` donor (HP Googlebook 14, baseline ARMv8-A userspace — no SVE/PAC):
+## Download the fixed image (Releases, split into 3 parts)
 
-1. Build a single-system GSI image from the donor's `system` + `system_ext` + `product`
-   partitions, with `DesktopServicesOverlay` removed (it deadlocks `system_server`
-   on non-Googlebook hardware) and a testkey AVB hashtree footer.
-2. Sideload it with the **DSU Sideloader** app (`System Image Size` = exact file size,
-   `Userdata Size` = 16 GiB). Reboot → Googlebook desktop.
-3. Reboot again / uninstall in DSU Sideloader → back to stock. No partition is touched.
+GitHub caps release assets at 2 GB, so the 5,118,313,800-byte sparse image is
+split into three equal parts in the release. Assemble and verify:
 
-If DSU is disabled by Xiaomi on stock firmware, fall back to the vendor-graft route
-(Phase 1, `t870`-style): keep the uke vendor/kernel, replace
-`system`/`system_ext`/`product` in `super`, install via OrangeFox recovery.
-
-See [`docs/DSU.md`](docs/DSU.md) for the full explanation and [`docs/ROADMAP.md`](docs/ROADMAP.md)
-for all phases. Full survey of every existing gbOS port: [`docs/RESEARCH.md`](docs/RESEARCH.md).
-
-## Quick start (build host: Linux x86_64, ~30 GB free)
-
-```sh
-# 0. Verify the tablet can do DSU at all (stock HyperOS may disable it)
-adb shell 'service list | grep -i gsi; getprop ro.treble.enabled'
-
-# 1. Download the pinned quartz donor from Google (BYO image, ~8 GB)
-python3 scripts/fetch_donor.py --donor quartz
-
-# 2. Audit donor binaries for SVE/PAC instructions incompatible with the SoC
-python3 scripts/isa_scan.py --donor-root work/quartz
-
-# 3. Extract erofs partitions and assemble the single-system GSI tree
-python3 scripts/prepare_rootfs.py --donor-root work/quartz --out work/rootfs
-python3 scripts/assemble_gsi.py --rootfs work/rootfs --out work/gsi-root --changes work/gsi-root/changes.json
-
-# 4. Build the ext4 GSI image with an AVB hashtree footer (testkey)
-./scripts/build_image.sh work/gsi-root dist/googlebook-quartz-uke-dsu.img
-
-# 5. Copy to the tablet, load in DSU Sideloader, reboot
-python3 scripts/verify_image.py dist/googlebook-quartz-uke-dsu.img
+```bash
+cat gbOS_raw2.img.part-aa gbOS_raw2.img.part-ab gbOS_raw2.img.part-ac > gbOS_raw2.img
+sha256sum gbOS_raw2.img
+# expect: fec93b47e909fe43d762e6668e80526444d7f6185936d67fc49d3c7e869237dc
 ```
 
-Tools needed on the host: `python3`, `avbtool`, `mke2fs`/`debugfs` (e2fsprogs),
-`fsck.erofs`/`dump.erofs` (erofs-utils ≥ 1.9). See `docs/DSU.md` for the
-patched-e2fsprogs SELinux-xattr note — without it, SELinux labels are lost.
+Per-part hashes are in [`hashes/parts.sha256`](hashes/parts.sha256);
+all file hashes in [`hashes/SHA256SUMS.txt`](hashes/SHA256SUMS.txt).
 
-## Layout
+## Quickstart (Tab 7 owner — full version in [OWNER-GUIDE.md](docs/OWNER-GUIDE.md))
 
-| Path | What |
+1. **Uninstall** any existing DSU in the Sideloader app (frees the slot).
+2. **Install** `gbOS_raw2.img` with Sideloader (userdata 8 GB if offered).
+   ⚠️ The `gsi_tool install` shell CLI is broken (rc70 even for known-good
+   images) — **Sideloader is the only working installer**.
+3. **Before tapping Restart**, verify (root shell):
+   `gsi_tool status` must show AVB pubkey
+   `cdbb77177f731920bbe0a0f94f84d9038ae0617d`, and `lp_metadata` must exist.
+   Still `[NONE]` → stop, do not restart (wrong form).
+4. Tap **Restart**. Long first boot is normal. You should get the boot
+   animation in landscape, then the desktop in landscape from the first frame.
+5. To exit back to stock: reboot (plain reboot returns to stock, proven),
+   or uninstall the DSU in Sideloader.
+
+## Build it yourself (reproducible)
+
+```bash
+# input: official GSI system.img (6884909056 B) — verify its sha256 first
+#        (see hashes/SHA256SUMS.txt), plus avbtool/img2simg/debugfs/python3
+#        and the AOSP testkey_rsa2048.pem (never shipped in this repo)
+bash scripts/build-raw-v4.sh <path-to-system.img> <path-to-testkey_rsa2048.pem> <output-dir>
+bash scripts/verify-image.sh <gbOS_raw2.img>
+```
+
+Skipping the prop-append block in the script builds the proven v3
+(`gbOS_raw.img`, portrait frame). See [VERIFICATION.md](docs/VERIFICATION.md)
+for the claim-by-claim evidence table.
+
+## Documentation index
+
+| Doc | Contents |
 |---|---|
-| `donors/` | Pinned donor profiles (quartz primary, mica alternate). BYO download. |
-| `device/uke.toml` | uke hardware/partition facts (sources cited). |
-| `configs/dsu/` | GSI merge configs (`skip_mount.cfg`, legacy HIDL init stubs). |
-| `scripts/` | Fetch → ISA audit → extract → assemble → build → verify pipeline. |
-| `patches/` | Notes on host-tool patches (e2fsprogs SELinux xattrs) and future device patches. |
-| `docs/RESEARCH.md` | Survey of all gbOS ports (x86_64 + ARM64) and what we reuse. |
-| `docs/DSU.md` | How DSU works, exact flashing parameters, troubleshooting. |
-| `docs/HARDWARE.md` | uke subsystem status (from uke-linux + LineageOS device tree). |
-| `docs/ROADMAP.md` | Phase 0 DSU → Phase 1 vendor graft → Phase 2 bring-up → Phase 3 apps/OTA. |
+| [OWNER-GUIDE.md](docs/OWNER-GUIDE.md) | Step-by-step for a Tab 7 owner: build, install, gates, exit/rollback, troubleshooting |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Why super failed and raw works; gsid consumer semantics; falsified hypotheses |
+| [VERIFICATION.md](docs/VERIFICATION.md) | Every claim → evidence → strength; known-unverified list |
+| [VM-HISTORY.md](docs/VM-HISTORY.md) | Full iteration history Iter1–37 + byte-patch table + init gate chain |
+| [CRASH-APPS.md](docs/CRASH-APPS.md) | TaskManager/Diagnostics crashes: status, hypotheses, evidence protocol (no fix claimed yet) |
+| [report.html](docs/report.html) | Visual progress report (campaign record) |
+| [scripts/vm/](scripts/vm/README.md) | QEMU harness that proved the engine leg (init/vold/zygote/SystemServer) |
+| [DSU.md](docs/DSU.md) · [HARDWARE.md](docs/HARDWARE.md) · [RESEARCH.md](docs/RESEARCH.md) | Early research scaffold (Dec 2026) — DSU approach since superseded by the raw form above |
 
-## Status
+## Known issues
 
-- [x] Full research survey of existing Googlebook OS ports (see `docs/RESEARCH.md`)
-- [x] Build pipeline skeleton (fetch / ISA scan / assemble / image / verify) + tests
-- [ ] Phase 0: DSU capability probe on stock uke firmware
-- [ ] Phase 0: first quartz DSU boot on uke
-- [ ] Phase 1: vendor-graft images (`super` with mica/quartz system\* on uke vendor)
-
-## Credits
-
-Inspired by and built on the documented methods of:
-[Giovix64/googlebook-nabu](https://github.com/Giovix64/googlebook-nabu),
-[KadirJeager/googlebook-os-t870](https://github.com/KadirJeager/googlebook-os-t870),
-[danbyumagic/AluminumDSU](https://github.com/danbyumagic/AluminumDSU),
-[skylartaylor/gbos-vm](https://github.com/skylartaylor/gbos-vm),
-[bangprovn/googlebookos-tb710fu](https://github.com/bangprovn/googlebookos-tb710fu),
-[grayawa/gaokun-googlebook-os](https://github.com/grayawa/gaokun-googlebook-os),
-and the x86_64 work in [linuxkid473/gbos-x86](https://github.com/linuxkid473/gbos-x86)
-and [danbyumagic/gbrunch](https://github.com/danbyumagic/gbrunch).
-Kernel/device facts: [MCC45TR/uke-linux](https://github.com/MCC45TR/uke-linux),
-[senemos-uke-kernel-mainline](https://github.com/MCC45TR/senemos-uke-kernel-mainline),
-[Xiaomi-pad7-dev/android_device_xiaomi_uke](https://github.com/Xiaomi-pad7-dev/android_device_xiaomi_uke).
+- **Task Manager / Diagnostics apps crash** in gbOS — causes not yet named
+  (evidence protocol in [CRASH-APPS.md](docs/CRASH-APPS.md); no fix claimed).
+- **Auto-rotate doesn't work** — also absent on official ChromeOS laptops
+  with this image family; explicitly out of scope. Display is forced to
+  landscape from boot instead (v4).
+- **VM `boot_completed` never proven** — the VM lacks keymint (native TEE
+  answers on device); the VM is an engine-leg tester only, by design.
 
 ## License
 
-MIT for everything written for this project (see `LICENSE`). Upstream components
-retain their own licenses. Googlebook OS, Android and Google apps are Google's.
+See [LICENSE](LICENSE). This repo contains original build scripts and
+documentation; on-device results and the testkey fingerprint are factual
+records of the porting process. Googlebook OS / Android trademarks belong
+to Google; Xiaomi/Pad trademarks belong to Xiaomi.
