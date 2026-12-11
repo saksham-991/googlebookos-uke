@@ -96,7 +96,7 @@ sparse sanity), and ends with a source-untouched SHA-256 proof.
 
 First documented GooglebookOS port to Xiaomi Pad 7 — built as a DSU on
 free-tier models (OpenCode agentic cli, using muse,hy4,nemotron,flint,DeepSeek) in ~15 hours.
-The three findings (VM engine proof, gsidfooter-at-end semantics, rotation-as-state), the full evidence timeline,
+The three findings (VM engine proof, gsid footer-at-end semantics, rotation-as-state), the full evidence timeline,
 and every number behind the claims: **[docs/JOURNEY.md](docs/JOURNEY.md)**.
 
 ## License
