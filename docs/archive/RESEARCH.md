@@ -1,3 +1,5 @@
+> **ARCHIVED (2026-12-11)** — superseded by the production documentation in `docs/` ([OWNER-GUIDE.md](../OWNER-GUIDE.md), [ARCHITECTURE.md](../ARCHITECTURE.md), [VM-HISTORY.md](../VM-HISTORY.md)). Kept for research history.
+
 # Research survey — every gbOS / Googlebook OS port found
 
 Surveyed 2026-12-10 via GitHub API + `qwensearch` + repo READMEs (full texts read for the

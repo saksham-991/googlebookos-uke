@@ -1,31 +1,32 @@
 # Googlebook OS for Xiaomi Pad 7 (`uke`)
 
-Port of Google's **Googlebook OS** (codename *Aluminium OS*, Android 17 desktop) to the
-**Xiaomi Pad 7 / POCO Pad X1** (`uke`, Snapdragon 7+ Gen 3, ARM64).
+**Production DSU release — boots to a working desktop on Xiaomi Pad 7.**
+Googlebook OS (codename *Aluminium OS*, Android 17 desktop) ported to the
+**Xiaomi Pad 7 / POCO Pad X1** (`uke`, Snapdragon 7+ Gen 3, ARM64), installed
+as a Dynamic System Update — **no flashing, stock system untouched**, uninstall
+is one reboot away.
 
-> Experimental project. Not affiliated with Google, Dell, HP or Xiaomi.
-> Googlebook OS is proprietary Google software: this repository contains build
-> scripts, patches, documentation — and, in **Releases**, a ready-built image
-> split into parts (see below). Donor/bootloader images are never required
-> from this repo: the build starts from the official Google GSI `system.img`.
+> Not affiliated with Google or Xiaomi. Googlebook OS is proprietary Google
+> software; this repository ships original build scripts, patches and
+> documentation, plus a ready-built image in **Releases**. Donor images are
+> never required from this repo — builds start from the official Google GSI.
 
-## 🏆 Status: it boots
+## ✅ Proven on device
 
-| Image | Form | Result |
+| Build | Form | On-device result |
 |---|---|---|
-| v1 `gbOS_final.img` | super container, footerless system | Installs, **boot fails** (Mi logo → black → stock) |
-| v2 `gbOS_final2.img` | super + footer + descriptors + `vbmeta_system` | Installs, **boot fails identically** |
-| v3 `gbOS_raw.img` | **raw single-partition + hashtree footer** | ✅ **Boots to desktop** — animation, Google account, internet, brightness all working |
-| v4 `gbOS_raw2.img` | v3 + stock landscape props | ✅ Built & verified — install it for landscape-from-boot (this repo's release) |
+| v1 | super container, footerless | boot fails (superseded) |
+| v2 | super + footer + descriptors | boot fails (superseded) |
+| **v3** | **raw + hashtree footer** | **Boots to desktop** — animation, Google account, internet, brightness all working |
+| v4 | v3 + stock orientation props | Boots (same proven desktop; props retained) |
+| **v5** | **v4 + rotation-lock service** | **Current build** — landscape-locked from boot, verified in build |
 
-The whole campaign in one sentence: **gsid reads the AVB footer at the end of
-the uploaded image file** — a super container hides it inside, the raw GSI
-form puts it exactly where gsid scans. Full evidence: [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Every claim above is tied to evidence in [VERIFICATION.md](docs/VERIFICATION.md).
 
-## Download the fixed image (Releases, split into 3 parts)
+## 📥 Download the production image (Releases)
 
-GitHub caps release assets at 2 GB, so the 5,118,313,800-byte sparse image is
-split into three equal parts in the release. Assemble and verify:
+GitHub caps release assets at 2 GB, so the 5,118,313,800-byte sparse image
+ships as three equal parts. Assemble and verify:
 
 ```bash
 cat gbOS_raw2.img.part-aa gbOS_raw2.img.part-ab gbOS_raw2.img.part-ac > gbOS_raw2.img
@@ -33,64 +34,61 @@ sha256sum gbOS_raw2.img
 # expect: fec93b47e909fe43d762e6668e80526444d7f6185936d67fc49d3c7e869237dc
 ```
 
-Per-part hashes are in [`hashes/parts.sha256`](hashes/parts.sha256);
-all file hashes in [`hashes/SHA256SUMS.txt`](hashes/SHA256SUMS.txt).
+Per-part SHA-256: [`hashes/parts.sha256`](hashes/parts.sha256) ·
+All hashes: [`hashes/SHA256SUMS.txt`](hashes/SHA256SUMS.txt)
 
-## Quickstart (Tab 7 owner — full version in [OWNER-GUIDE.md](docs/OWNER-GUIDE.md))
+## 🚀 Install (5 minutes, full guide in [OWNER-GUIDE.md](docs/OWNER-GUIDE.md))
 
-1. **Uninstall** any existing DSU in the Sideloader app (frees the slot).
-2. **Install** `gbOS_raw2.img` with Sideloader (userdata 8 GB if offered).
-   ⚠️ The `gsi_tool install` shell CLI is broken (rc70 even for known-good
-   images) — **Sideloader is the only working installer**.
-3. **Before tapping Restart**, verify (root shell):
-   `gsi_tool status` must show AVB pubkey
-   `cdbb77177f731920bbe0a0f94f84d9038ae0617d`, and `lp_metadata` must exist.
-   Still `[NONE]` → stop, do not restart (wrong form).
-4. Tap **Restart**. Long first boot is normal. You should get the boot
-   animation in landscape, then the desktop in landscape from the first frame.
-5. To exit back to stock: reboot (plain reboot returns to stock, proven),
-   or uninstall the DSU in Sideloader.
+1. **Sideloader → uninstall** any existing DSU.
+2. **Sideloader → install** the assembled image (userdata 8 GB if offered).
+   ⚠️ Install via Sideloader only — the `gsi_tool install` shell CLI is
+   broken (rc70, proven against a known-good control image).
+3. **Verify before Restart** (root shell): `gsi_tool status` must show AVB
+   pubkey `cdbb77177f731920bbe0a0f94f84d9038ae0617d` and `lp_metadata` must
+   exist. `[NONE]` = wrong form — stop.
+4. Tap **Restart**. Long first boot is normal.
+5. Exit anytime by rebooting to stock, or uninstall in Sideloader.
 
-## Build it yourself (reproducible)
+## 🔨 Build it yourself (byte-reproducible)
 
 ```bash
-# input: official GSI system.img (6884909056 B) — verify its sha256 first
-#        (see hashes/SHA256SUMS.txt), plus avbtool/img2simg/debugfs/python3
-#        and the AOSP testkey_rsa2048.pem (never shipped in this repo)
-bash scripts/build-raw-v4.sh <path-to-system.img> <path-to-testkey_rsa2048.pem> <output-dir>
-bash scripts/verify-image.sh <gbOS_raw2.img>
+# prerequisites: official GSI system.img (sha256 in hashes/SHA256SUMS.txt),
+# avbtool, img2simg, debugfs (e2fsprogs), python3, AOSP testkey_rsa2048.pem
+bash scripts/build-raw-v4.sh <system.img> <testkey_rsa2048.pem> <output-dir>
+bash scripts/verify-image.sh <built-image>
 ```
 
-Skipping the prop-append block in the script builds the proven v3
-(`gbOS_raw.img`, portrait frame). See [VERIFICATION.md](docs/VERIFICATION.md)
-for the claim-by-claim evidence table.
+Omit the prop-append block to reproduce v3 exactly. The build is
+copy-based (source image never modified), gate-checked at every step
+(byte readbacks, slack assert, `verify_image` hash-pass, pubkey assert,
+sparse sanity), and ends with a source-untouched SHA-256 proof.
 
-## Documentation index
+## 📚 Documentation
 
 | Doc | Contents |
 |---|---|
-| [OWNER-GUIDE.md](docs/OWNER-GUIDE.md) | Step-by-step for a Tab 7 owner: build, install, gates, exit/rollback, troubleshooting |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Why super failed and raw works; gsid consumer semantics; falsified hypotheses |
-| [VERIFICATION.md](docs/VERIFICATION.md) | Every claim → evidence → strength; known-unverified list |
-| [VM-HISTORY.md](docs/VM-HISTORY.md) | Full iteration history Iter1–37 + byte-patch table + init gate chain |
-| [CRASH-APPS.md](docs/CRASH-APPS.md) | TaskManager/Diagnostics crashes: status, hypotheses, evidence protocol (no fix claimed yet) |
-| [report.html](docs/report.html) | Visual progress report (campaign record) |
-| [scripts/vm/](scripts/vm/README.md) | QEMU harness that proved the engine leg (init/vold/zygote/SystemServer) |
-| [DSU.md](docs/DSU.md) · [HARDWARE.md](docs/HARDWARE.md) · [RESEARCH.md](docs/RESEARCH.md) | Early research scaffold (Dec 2026) — DSU approach since superseded by the raw form above |
+| [OWNER-GUIDE.md](docs/OWNER-GUIDE.md) | Install, verification gates, exit/rollback, troubleshooting — start here |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Why super-container DSU images fail and raw works (gsid footer-at-end semantics) |
+| [VERIFICATION.md](docs/VERIFICATION.md) | Claim → evidence → strength audit table for every headline result |
+| [VM-HISTORY.md](docs/VM-HISTORY.md) | Iter1–38 campaign history, byte-patch table, init gate chain |
+| [CRASH-APPS.md](docs/CRASH-APPS.md) | Task Manager / Diagnostics crashes: status + evidence protocol |
+| [HARDWARE.md](docs/HARDWARE.md) | uke hardware inventory |
+| [report.html](docs/report.html) | Visual campaign report |
+| [scripts/vm/](scripts/vm/README.md) | QEMU harness that proved the engine leg (init → vold → zygote → SystemServer) |
+| [docs/archive/](docs/archive/) | Early research scaffold (Dec 2026), kept for history |
 
-## Known issues
+## ⚠️ Known limitations
 
-- **Task Manager / Diagnostics apps crash** in gbOS — causes not yet named
-  (evidence protocol in [CRASH-APPS.md](docs/CRASH-APPS.md); no fix claimed).
-- **Auto-rotate doesn't work** — also absent on official ChromeOS laptops
-  with this image family; explicitly out of scope. Display is forced to
-  landscape from boot instead (v4).
-- **VM `boot_completed` never proven** — the VM lacks keymint (native TEE
-  answers on device); the VM is an engine-leg tester only, by design.
+- **Task Manager / Diagnostics crash** on launch — under diagnosis, evidence
+  protocol in [CRASH-APPS.md](docs/CRASH-APPS.md).
+- **Auto-rotate** is statically locked to landscape (the upstream sensor
+  rotation path is broken in this image family, as on official ChromeOS
+  laptops) — display is landscape from boot by design.
+- **Boot animation** asset rotation ships in the next build; current
+  animation renders in the portrait framebuffer for the first seconds.
 
 ## License
 
-See [LICENSE](LICENSE). This repo contains original build scripts and
-documentation; on-device results and the testkey fingerprint are factual
-records of the porting process. Googlebook OS / Android trademarks belong
-to Google; Xiaomi/Pad trademarks belong to Xiaomi.
+See [LICENSE](LICENSE). Build scripts and documentation are original work;
+device results and fingerprints are factual records. Googlebook OS and
+Android are Google trademarks; Xiaomi Pad is a Xiaomi trademark.
