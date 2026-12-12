@@ -1,20 +1,27 @@
 # GooglebookOS uke — v1.4.0 (gbOS_uke_v2: sprint fixes baked in)
 
-`gbOS_uke_v2.img` — sparse Android image, 5,161,780,620 bytes
-SHA-256: `077ba39d59fdc0947cc94533399e3d0c0d8561c4906bdc95cccc467ffcfe8306`
-Logical size 6,952,017,920 (PS), AVB hashtree footer, testkey pubkey SHA1
+`gbOS_uke_v2.img` — **raw (non-sparse)** Android image, 6,952,017,920 bytes
+(= partition size PS; physical size == logical size)
+SHA-256: `8fd4244c52425770aacbd2865bef605fe6cd29b446ef9590fbffcbfd00890991`
+AVB hashtree footer at partition end, testkey pubkey SHA1
 `cdbb77177f731920bbe0a0f94f84d9038ae0617d`.
+
+> Supersedes the defective sparse v2 builds (`077ba39d…` / `8a37c81c…`, both
+> fastboot-looped on device with `gsid: invalid AVB footer`). Same v2.1
+> content in raw form: stale serviceability `fsv_meta` removed,
+> `plat_service_contexts` label restored, `logd` mode 0755, `kbd_leds`
+> watchdog sleep restored.
 
 Assemble and verify:
 
 ```bash
-cat gbOS_uke_v2.img.part-aa gbOS_uke_v2.img.part-ab gbOS_uke_v2.img.part-ac > gbOS_uke_v2.img
+cat gbOS_uke_v2.img.part-aa gbOS_uke_v2.img.part-ab gbOS_uke_v2.img.part-ac gbOS_uke_v2.img.part-ad > gbOS_uke_v2.img
 sha256sum gbOS_uke_v2.img
-# expect: 077ba39d59fdc0947cc94533399e3d0c0d8561c4906bdc95cccc467ffcfe8306
+# expect: 8fd4244c52425770aacbd2865bef605fe6cd29b446ef9590fbffcbfd00890991
 ```
 
-Parts: `0239116c…` (aa) · `270fc414…` (ab) · `36546806…` (ac)
-— full values in `hashes/parts-v14.sha256`.
+Parts (1,738,004,480 B each): `4fbd0c45…` (aa) · `7c1ec202…` (ab) ·
+`e8cde120…` (ac) · `ce940119…` (ad) — full values in `hashes/SHA256SUMS.txt`.
 
 ## What's in it (from the hardware sprint, baked at build time)
 
@@ -52,7 +59,9 @@ Bonus assets: `termux_gbOS_patched.apk` (v2.2.2, SHA-256 `940ef0b7…`) and
 ## Install
 
 1. Stock boot → Sideloader → **Uninstall** any existing DSU.
-2. Sideloader → **Install** `gbOS_uke_v2.img` (userdata 8 GB if offered).
+2. Sideloader → **Install** `gbOS_uke_v2.img` — **System Image Size must be
+   exactly `6952017920`** (the file's byte size; raw form, so physical ==
+   logical). Userdata 8 GB or 16 GB both work.
    Sideloader only — `gsi_tool install` CLI is broken (rc70).
 3. **Before Restart:** `gsi_tool status` pubkey `cdbb7717…0617d` +
    `lp_metadata` exists. `[NONE]` = stop, do not restart.

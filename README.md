@@ -43,12 +43,12 @@ Googlebook OS (codename *Aluminium OS*, Android 17 desktop) ported to the
 | Display / landscape | 🟢 Working | Rotation-lock service locks landscape seconds after boot (10–20 s portrait blip on first boot is normal) |
 | Boot animation | 🟢 Working | CW stored rebuild at panel-exact 2136×3200, frame-verified in build; owner-visual confirmation pending |
 | Internet, Google account, brightness | 🟢 Working | Verified on device since v3 |
-| Termux (gbOS-patched APK) | 🟢 Working | v617 live-proven on host variant (`pkg update` 88/88, OpenCode 1.17.9 runs); in-guest `pkg` still being hardened (v2 fixes in progress). Uke_v14 ships **no** preinstalled Termux — clean install |
-| Quad speakers | 🟡 Partial | `cliffs` audio SKU policy baked; four-corner audibility test pending |
-| Magnetic keyboard | 🟢 Working | Bake present (IDC + HID + auth scripts); auth runs shell-domain (likely inert) — typing/LED/backlight owner tests pending |
-| Settings → Developer Options | 🔴 Not working | Crashes on launch; under diagnosis |
-| Task Manager / Diagnostics apps | 🔴 Not working | Crash on launch; evidence protocol in [CRASH-APPS.md](docs/CRASH-APPS.md) |
-| Auto-rotate | 🔴 Not Working | Statically locked to landscape (upstream sensor rotation path is broken in this image family) |
+| Termux (gbOS-patched APK) | 🟢 Working | v2.2.2 in-guest proven (`pkg update` 88/88 on packages-cf, relaunch-safe, OpenCode 1.17.9 TUI runs). Ships **no** preinstalled Termux — clean install |
+| Quad speakers | 🟡 Partial | `cliffs` SKU policy + QCOM `audio_effects` baked (v1.4.0); four-corner audibility owner retest pending |
+| Magnetic keyboard | 🟢 Working | Bake present (IDC + HID + auth scripts); STEP5 auth still needs vendor VINTF bake — typing/LED/backlight owner tests pending |
+| Settings → Developer Options | 🔴 Not working | cil-level sepolicy bake pending toolchain (liveapply scripts ship inert); fix path in hardware-sprint.md §5 |
+| Task Manager / Diagnostics apps | 🟡 Partial | Sprint jar fixes baked in v1.4.0 (was 🔴 crashing); owner retest pending |
+| Auto-rotate | 🟡 Partial | QS-tile gravity daemon (`rotroll`) baked in v1.4.0, replaces landscape lock; owner retest pending |
 
 🟢 Working · 🟡 Partial · 🔴 Not working
 
@@ -56,22 +56,27 @@ Developer-level evidence and blockers: [VERIFICATION.md](docs/VERIFICATION.md).
 
 ## Downloads and building
 
-GitHub caps release assets at 2 GB, so the 5,161,645,424-byte sparse
-`gbOS_uke_v1.img` (v1.3.0) ships as three equal parts. Assemble and verify:
+Current release **v1.4.0** — `gbOS_uke_v2.img` in **raw (non-sparse)** form,
+6,952,017,920 bytes (physical == logical partition size; supersedes the
+sparse v1/v2 builds). GitHub caps assets at 2 GB, so it ships as four equal
+parts. Assemble and verify:
 
 ```bash
-cat gbOS_uke_v1.img.part-aa gbOS_uke_v1.img.part-ab gbOS_uke_v1.img.part-ac > gbOS_uke_v1.img
-sha256sum gbOS_uke_v1.img
-# expect: 0b147a89f79ca3aafa0e85cd8254e0de60e87c28bd99599287bfe1c163f828ce
+cat gbOS_uke_v2.img.part-aa gbOS_uke_v2.img.part-ab gbOS_uke_v2.img.part-ac gbOS_uke_v2.img.part-ad > gbOS_uke_v2.img
+sha256sum gbOS_uke_v2.img
+# expect: 8fd4244c52425770aacbd2865bef605fe6cd29b446ef9590fbffcbfd00890991
 ```
 
-Per-part SHA-256: [`hashes/parts-v13.sha256`](hashes/parts-v13.sha256) ·
+Previous v1.3.0 `gbOS_uke_v1.img` (sparse, 5,161,645,424 B,
+`0b147a89…828ce`) per-part SHA-256:
+[`hashes/parts-v13.sha256`](hashes/parts-v13.sha256) ·
 All hashes: [`hashes/SHA256SUMS.txt`](hashes/SHA256SUMS.txt)
 
 **Install (5 minutes, full guide in [OWNER-GUIDE.md](docs/OWNER-GUIDE.md)):**
 
 1. Sideloader → **Uninstall** any existing DSU.
-2. Sideloader → **Install** `gbOS_uke_v1.img` (userdata 8 GB if offered).
+2. Sideloader → **Install** `gbOS_uke_v2.img` — **System Image Size must be
+   exactly `6952017920`**; userdata 8 GB or 16 GB both work.
 3. **Verify before Restart:** `gsi_tool status` AVB pubkey must read
    `cdbb77177f731920bbe0a0f94f84d9038ae0617d` and `lp_metadata` must exist.
    `[NONE]` = wrong form — stop.

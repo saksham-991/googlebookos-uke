@@ -43,9 +43,12 @@ Expected outputs:
 | `gbOS_raw.img` | v3 raw image (portrait default) | 5,118,313,800 bytes (sparse file) |
 | `gbOS_raw2.img` | v4 raw image (landscape primary frame) | 5,118,313,800 bytes (sparse file) |
 | `gbOS_uke_v1.img` | v1.3.0 uke_v1 (uke_v0 minus preinstalled Termux) | 5,161,645,424 bytes (sparse file) |
+| `gbOS_uke_v2.img` | v1.4.0 uke_v2 raw form (sprint fixes; current) | 6,952,017,920 bytes (**raw, non-sparse**) |
 
 Expanded physical size after sparse unpacking: **6,952,017,920 bytes** — allow
-for this on disk and in any transfer; the sparse file is what you install.
+for this on disk and in any transfer. v1 installs from its sparse file; **v2
+ships raw, so the file itself is 6,952,017,920 bytes** and Sideloader's
+"System Image Size" must be exactly that value.
 
 ## Install (Sideloader only)
 
@@ -55,8 +58,9 @@ for this on disk and in any transfer; the sparse file is what you install.
 
 1. **Uninstall any old DSU image first** (Sideloader → Uninstall), so exactly one
    guest is installed.
-2. In Sideloader, choose **Install** and select `gbOS_uke_v1.img`. Wait for install
-   to complete fully.
+2. In Sideloader, choose **Install** and select `gbOS_uke_v2.img`
+   ("System Image Size" exactly `6952017920`; userdata 8 GB or 16 GB both
+   work). Wait for install to complete fully.
 3. **Before tapping Restart, verify** (root shell / Termux with `su`):
 
    ```sh
