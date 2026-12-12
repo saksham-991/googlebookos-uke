@@ -1,0 +1,7 @@
+# Release part hashes — gbOS_overhaul4.img (v1.3.0) split into 3 parts
+# Verify each part after download:  sha256sum -c parts-v13.sha256
+371dc1469b18bcb49d093c02b05871b3dc355284a09a984f13290022a0256814  gbOS_overhaul4.img.part-aa
+c3ccf592fb2975eea79fd0ca58bf163d0d365b7ee7d964e57e43fb1c88c2a707  gbOS_overhaul4.img.part-ab
+abb93a223bb967b4cca6c43dd7c615f1aae05e979ea6271cef9dddbc77a17398  gbOS_overhaul4.img.part-ac
+# Reassembled image (5161645424 bytes) must hash to:
+# 0b147a89f79ca3aafa0e85cd8254e0de60e87c28bd99599287bfe1c163f828ce  gbOS_overhaul4.img

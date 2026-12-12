@@ -21,23 +21,23 @@ is one reboot away.
 | v4 | v3 + stock orientation props | Boots (same proven desktop; props alone do not rotate — retained for mount compensation) |
 | **v5** | **v4 + rotation-lock service** | **Landscape proven on device** (seconds after boot, then persistent) |
 | v6 | v5 + rebuilt bootanim | Desktop landscape; animation absent (trim-file defect, since fixed) |
-| **v7** | **v6 + trim-regen exact-res animation** | **Current build** — owner boot confirmation of the animation pending |
-| **v5** | **v4 + rotation-lock service** | **Current build** — landscape-locked from boot, verified in build |
+| **v7** | **v6 + trim-regen exact-res animation** | Desktop landscape; animation absent (superseded by v8/overhaul CW stored rebuild) |
+| **v1.3.0 overhaul4** | **overhaul3 content minus preinstalled Termux** | **Current build** — build-proven + final-image audit PASS; owner boot confirmation pending |
 
 Every claim above is tied to evidence in [VERIFICATION.md](docs/VERIFICATION.md).
 
 ## 📥 Download the production image (Releases)
 
-GitHub caps release assets at 2 GB, so the 5,118,313,800-byte sparse image
-ships as three equal parts. Assemble and verify:
+GitHub caps release assets at 2 GB, so the 5,161,645,424-byte sparse
+`gbOS_overhaul4.img` (v1.3.0) ships as three equal parts. Assemble and verify:
 
 ```bash
-cat gbOS_raw2.img.part-aa gbOS_raw2.img.part-ab gbOS_raw2.img.part-ac > gbOS_raw2.img
-sha256sum gbOS_raw2.img
-# expect: fec93b47e909fe43d762e6668e80526444d7f6185936d67fc49d3c7e869237dc
+cat gbOS_overhaul4.img.part-aa gbOS_overhaul4.img.part-ab gbOS_overhaul4.img.part-ac > gbOS_overhaul4.img
+sha256sum gbOS_overhaul4.img
+# expect: 0b147a89f79ca3aafa0e85cd8254e0de60e87c28bd99599287bfe1c163f828ce
 ```
 
-Per-part SHA-256: [`hashes/parts.sha256`](hashes/parts.sha256) ·
+Per-part SHA-256: [`hashes/parts-v13.sha256`](hashes/parts-v13.sha256) ·
 All hashes: [`hashes/SHA256SUMS.txt`](hashes/SHA256SUMS.txt)
 
 ## 📱 Termux APK (gbOS-patched) — v1.2.0 asset `termux_gbOS_patched.apk`
@@ -49,7 +49,9 @@ parallel-prefetch installs. Live-proven: fresh install → `pkg update -y`
 88/88 → OpenCode `.deb` runs (1.17.9).
 
 > ⚠️ **New signer (cert SHA-256 `0504adbf70bcad6b2d91df1ddc46c30005cbf0f171aa93a33115e1fed1ad3fa6`).**
-> Uninstall any existing Termux first (signer mismatch aborts update-over),
+> Overhaul4 ships **no** preinstalled Termux — clean install after first boot.
+> On older ROMs with a preinstalled Termux, uninstall it first (signer
+> mismatch aborts update-over),
 > then install. APK SHA-256:
 > `7056765f65f7511205e19576a30bd6beb18b07dea7350a16afbe61eb880541e`.
 > DSU guest user-10 only — do not install on a normal user-0 boot.
@@ -103,8 +105,10 @@ sparse sanity), and ends with a source-untouched SHA-256 proof.
   laptops) — display is landscape from boot by design.
 - **Boot animation** in v7 is rebuilt at panel-exact 2136×3200 (pre-rotated
   for the landscape grip); final visual confirmation rides the owner's next boot.
-- **Termux bootstrap fails** and **Settings → Developer Options crashes** —
-  under diagnosis, evidence protocol in [CRASH-APPS.md](docs/CRASH-APPS.md).
+- **Settings → Developer Options crashes** — under diagnosis, evidence
+  protocol in [CRASH-APPS.md](docs/CRASH-APPS.md). (Termux is resolved:
+  overhaul4 ships none preinstalled; install the v617 APK above —
+  `pkg update -y` live-proven 88/88 on the host variant.)
 
 ## 🧭 The journey
 

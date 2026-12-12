@@ -42,6 +42,7 @@ Expected outputs:
 |---|---|---|
 | `gbOS_raw.img` | v3 raw image (portrait default) | 5,118,313,800 bytes (sparse file) |
 | `gbOS_raw2.img` | v4 raw image (landscape primary frame) | 5,118,313,800 bytes (sparse file) |
+| `gbOS_overhaul4.img` | v1.3.0 overhaul4 (overhaul3 minus preinstalled Termux) | 5,161,645,424 bytes (sparse file) |
 
 Expanded physical size after sparse unpacking: **6,952,017,920 bytes** — allow
 for this on disk and in any transfer; the sparse file is what you install.
@@ -54,7 +55,7 @@ for this on disk and in any transfer; the sparse file is what you install.
 
 1. **Uninstall any old DSU image first** (Sideloader → Uninstall), so exactly one
    guest is installed.
-2. In Sideloader, choose **Install** and select `gbOS_raw2.img`. Wait for install
+2. In Sideloader, choose **Install** and select `gbOS_overhaul4.img`. Wait for install
    to complete fully.
 3. **Before tapping Restart, verify** (root shell / Termux with `su`):
 
@@ -72,6 +73,22 @@ for this on disk and in any transfer; the sparse file is what you install.
 5. **First boot is long — that is normal.** Cold-start artifact generation and
    APEX mounting on first boot can take many minutes of logo/animation. Do not
    power off or interrupt a first boot.
+
+### Termux after first boot (overhaul4 clean install)
+
+Overhaul4 ships **no** preinstalled Termux. After the desktop is up:
+
+1. Install `termux_gbOS_patched.apk` (v1.2.0 asset in Releases, or the copy in
+   Download). No uninstall step and no signer conflict — there is no
+   preinstalled Termux to conflict with. (If you get
+   `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, you are still booted into an old DSU:
+   reboot to stock and redo the Sideloader uninstall/install.)
+2. Open Termux (first launch extracts and heals its prefix — seconds).
+3. `pkg update -y` — expect 88/88 on the packages-cf mirror; press Enter
+   through any conffile prompts (defaults keep the patched configs).
+4. `pkg install -y ripgrep`, then install the OpenCode `.deb` when ready.
+   If a first-ever update is interrupted mid-configure: relaunch Termux,
+   run `dpkg --configure -a`, then retry.
 
 ### Outcome classes — record your timing markers
 
@@ -111,7 +128,8 @@ later boot:
 |---|---|
 | AVB pubkey `[NONE]` in `gsi_tool status` | Wrong image form (super-partition form is not read by gsid). Install the raw v4 image, not a super image. Do not restart into a `[NONE]` install. |
 | `lp_metadata` missing after install | Install did not complete. **Do not tap Restart.** Uninstall in Sideloader and reinstall. |
-| Termux: "unable to bootstrap" red banner, then closes | Known issue under diagnosis. Screenshot the **full banner text verbatim** (it distinguishes download-failure from exec-denial) and note whether it closes instantly or after a delay, plus your APK source (Play Store / GitHub / F-Droid). |
+| Termux APK install fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | You are booted into an OLD DSU that still has the preinstalled Termux. Reboot to stock, uninstall the old DSU in Sideloader, install `gbOS_overhaul4.img`, restart, then install the APK cleanly. |
+| Termux prompt never appears / instant close on overhaul4 | Screenshot the full text verbatim and report; capture `sha256sum $PREFIX/lib/libtermux-exec.so` if a prompt ever shows. |
 | Settings → Developer Options crashes Settings | Known issue under diagnosis (crash on tap, after the 7-tap build-number unlock). Screenshot any dialog; note instant-on-tap vs after-scroll. |
 | `gsi_tool install` fails (rc 70) | Known-broken CLI path, even for control images. Use Sideloader for install, uninstall, and restart. |
 | Fallback loop (logo → black → stock, repeatedly) | Check your outcome class and timing markers above before retrying. Class (iii) is an early mount/prep failure — reinstalling the identical image will reproduce it; record markers and report. |

@@ -13,7 +13,7 @@ die() { echo "FAIL: $*" >&2; exit 1; }
 
 for t in avbtool simg2img python3; do command -v "$t" >/dev/null || die "missing $t"; done
 [ -f "$IMG" ] || die "no such image $IMG"
-[ "$(df --output=avail "$TMP" | tail -1 | tr -d ' ')" -ge 8388608 ] \
+[ "$(df -k "$TMP" | awk 'NR==2{print $4}')" -ge 8388608 ] \
   || die "free space <8G in temp dir"
 
 python3 - "$IMG" "$EXPECTED_PS" <<'PY'
