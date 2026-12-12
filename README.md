@@ -1,4 +1,19 @@
-# Googlebook OS for Xiaomi Pad 7 (`uke`)
+<p align="center">
+  <a href="https://github.com/saksham-991/googlebookos-uke/releases/tag/v1.3.0">
+    <img alt="Googlebook OS for Xiaomi Pad 7 (uke) — gbOS_uke_v1: Aluminium OS as a DSU, no flashing, stock untouched" width="880" src="https://img.shields.io/badge/GooglebookOS_uke_v1-0d0e12?style=flat-square&logo=android&logoColor=8b95f0" />
+  </a>
+</p>
+
+<h1 align="center">Googlebook OS for Xiaomi Pad 7 (`uke`)</h1>
+
+<p align="center">
+  <a href="https://github.com/saksham-991/googlebookos-uke/releases/tag/v1.3.0"><img alt="Release v1.3.0" src="https://img.shields.io/badge/Release-v1.3.0-0d0e12?style=flat-square&logo=github&logoColor=8b95f0" /></a>
+  <a href="https://github.com/saksham-991/googlebookos-uke/releases/tag/v1.3.0"><img alt="gbOS_uke_v1 ROM" src="https://img.shields.io/badge/gbOS_uke_v1-ROM-0d0e12?style=flat-square&logo=android&logoColor=8b95f0" /></a>
+  <a href="https://github.com/saksham-991/googlebookos-uke/releases/download/v1.3.0/termux_gbOS_patched.apk"><img alt="Termux APK" src="https://img.shields.io/badge/Termux_APK-gbOS_patched-0d0e12?style=flat-square&logo=android&logoColor=8b95f0" /></a>
+  <a href="https://github.com/saksham-991/googlebookos-uke/releases/download/v1.3.0/termux_gbOS_patched_x86_64.apk"><img alt="Termux APK x86_64" src="https://img.shields.io/badge/Termux_APK_x86_64-official_Googlebooks-0d0e12?style=flat-square&logo=android&logoColor=8b95f0" /></a>
+  <a href="docs/OWNER-GUIDE.md"><img alt="Owner Guide" src="https://img.shields.io/badge/Owner_Guide-Install-0d0e12?style=flat-square&logo=gitbook&logoColor=8b95f0" /></a>
+  <a href="docs/VERIFICATION.md"><img alt="Verification" src="https://img.shields.io/badge/Verification-Evidence-0d0e12?style=flat-square&logo=verified&logoColor=8b95f0" /></a>
+</p>
 
 Googlebook OS (codename *Aluminium OS*, Android 17 desktop) ported to the
 **Xiaomi Pad 7 / POCO Pad X1** — installed as a Dynamic System Update,
