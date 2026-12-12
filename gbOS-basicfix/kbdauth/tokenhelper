@@ -1,0 +1,2 @@
+#!/system/bin/sh
+LD_PRELOAD=/data/adb/kbdauth/libbinder_shim.so:/system/lib64/libbinder.so exec /data/adb/kbdauth/tokenhelper.real "$@"
