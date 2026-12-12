@@ -1,0 +1,10 @@
+const fs = require('fs');
+const src = '/data/local/tmp/vintf_manifest.xml';
+const dst = '/data/user/10/com.termux/files/home/gbfix/vintf_manifest_patched.xml';
+let t = fs.readFileSync(src, 'utf8');
+const block = '    <hal format="aidl">\n        <name>vendor.xiaomi.hardware.aidl.midevauth</name>\n        <fqname>IMidevauthService/default</fqname>\n    </hal>\n';
+if (!t.includes('    <sepolicy>')) throw new Error('no sepolicy anchor');
+t = t.replace('    <sepolicy>', block + '    <sepolicy>');
+if (!t.includes('midevauth')) throw new Error('insert failed');
+fs.writeFileSync(dst, t);
+console.log('wrote', dst, t.length);
