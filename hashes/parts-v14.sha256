@@ -1,0 +1,7 @@
+# Release part hashes — gbOS_uke_v2.img (v1.4.0) split into 3 parts
+# Verify each part after download:  sha256sum -c parts-v14.sha256
+0239116ce8b7b24cf02aee66e2f17d5d22627bd0d6484478198fac527826ffeb  gbOS_uke_v2.img.part-aa
+270fc414e26c433d538a027f65ad80e1f76865d40ab60e329aefb333d4b5d9c9  gbOS_uke_v2.img.part-ab
+36546806154ed0a9ccf89503517ec1aeb83410a7da9466d28d4a4a2a9a20b1c9  gbOS_uke_v2.img.part-ac
+# Reassembled image (5161780620 bytes) must hash to:
+# 077ba39d59fdc0947cc94533399e3d0c0d8561c4906bdc95cccc467ffcfe8306  gbOS_uke_v2.img

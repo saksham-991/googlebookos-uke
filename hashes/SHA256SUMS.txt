@@ -17,5 +17,7 @@ a1751302647ed93358a6ba9878b255d2cd0c949bc1d87a67cb547fb9d292785a  gbOS_uke_v0.im
 #
 0b147a89f79ca3aafa0e85cd8254e0de60e87c28bd99599287bfe1c163f828ce  gbOS_uke_v1.img (v1.3.0 uke_v1: uke_v0 content minus preinstalled Termux/termux-link — landscape lock + CW bootanim + audio SKU bake + keyboard bake)
 #
+077ba39d59fdc0947cc94533399e3d0c0d8561c4906bdc95cccc467ffcfe8306  gbOS_uke_v2.img (v1.4.0 uke_v2: sprint fixes baked — jar patches, rotroll gravity rotation, audio effects, keyboard staging; no preinstalled Termux)
+#
 # AVB signing public-key fingerprint (AOSP testkey, NOT a file hash):
 #   cdbb77177f731920bbe0a0f94f84d9038ae0617d
