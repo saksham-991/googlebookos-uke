@@ -40,6 +40,20 @@ sha256sum gbOS_raw2.img
 Per-part SHA-256: [`hashes/parts.sha256`](hashes/parts.sha256) ·
 All hashes: [`hashes/SHA256SUMS.txt`](hashes/SHA256SUMS.txt)
 
+## 📱 Termux APK (gbOS-patched) — v1.2.0 asset `termux_gbOS_patched.apk`
+
+Patched Termux (v0.118.0, package `com.termux`) that works inside the DSU
+guest (HSUM user 10): dynamic-prefix preload interposer, relocated dpkg
+wrapper, single fast mirror (packages-cf.termux.org), `gbos-parallel`
+parallel-prefetch installs. Live-proven: fresh install → `pkg update -y`
+88/88 → OpenCode `.deb` runs (1.17.9).
+
+> ⚠️ **New signer (cert SHA-256 `0504adbf70bcad6b2d91df1ddc46c30005cbf0f171aa93a33115e1fed1ad3fa6`).**
+> Uninstall any existing Termux first (signer mismatch aborts update-over),
+> then install. APK SHA-256:
+> `7056765f65f7511205e19576a30bd6beb18b07dea7350a16afbe61eb880541e`.
+> DSU guest user-10 only — do not install on a normal user-0 boot.
+
 ## 🚀 Install (5 minutes, full guide in [OWNER-GUIDE.md](docs/OWNER-GUIDE.md))
 
 1. **Sideloader → uninstall** any existing DSU.
