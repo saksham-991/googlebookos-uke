@@ -60,3 +60,9 @@ Exit anytime: reboot to stock, or Sideloader → Uninstall.
   the APK's preload also rewrites `/tmp` for libc-linked binaries.
 - If a first-ever `pkg update` is interrupted mid-configure: relaunch
   Termux, `dpkg --configure -a`, retry.
+
+> An extra x86_64 version of the APK (`termux_gbOS_patched_x86_64.apk`) is
+> provided for official Googlebooks and for
+> [linuxkid473's gbOS_x86](https://github.com/linuxkid473/gbos-x86) port —
+> same patched Termux, built for x86_64 devices so they don't hit the same
+> walls.
