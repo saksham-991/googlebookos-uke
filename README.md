@@ -90,7 +90,7 @@ single fast mirror (packages-cf.termux.org), `gbos-parallel` installs.
 > uke_v1 ships no preinstalled Termux — clean install after first boot.
 > On older ROMs with a preinstalled Termux, uninstall it first (signer
 > mismatch aborts update-over). APK SHA-256:
-> `7056765f65f7511205e19576a30bd6beb18b07dea7350a16afbe61eb880541e`.
+> `db3e643a1634c7b63e2856aae2abb036ba6c841301f482f4c7c02b3489350446`.
 > DSU guest user-10 only — do not install on a normal user-0 boot.
 
 To build uke_v1 yourself:
