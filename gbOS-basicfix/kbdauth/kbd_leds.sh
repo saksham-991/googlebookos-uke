@@ -65,6 +65,7 @@ run_session() {
         while kill -0 "$gev" 2>/dev/null; do
             ls -l /proc/"$gev"/fd 2>/dev/null | grep -q '(deleted)' && break
             [ -e "$node" ] || break
+            sleep 1
         done
         kill "$gev" 2>/dev/null
     ) &

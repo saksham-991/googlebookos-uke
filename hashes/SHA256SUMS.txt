@@ -21,3 +21,8 @@ a1751302647ed93358a6ba9878b255d2cd0c949bc1d87a67cb547fb9d292785a  gbOS_uke_v0.im
 #
 # AVB signing public-key fingerprint (AOSP testkey, NOT a file hash):
 #   cdbb77177f731920bbe0a0f94f84d9038ae0617d
+# gbOS_uke_v2.img v2.1 fixed (supersedes defective 077ba39d...; fsv_meta stale deleted, platctx label restored, logd 0755, kbd_leds watchdog sleep restored)
+8a37c81c965781996fdca4af714cd10a53a1ee409c9230ddc5e123551cb93b35  gbOS_uke_v2.img
+7bfb92315b7428daaffb62699899a0702d7c123e61a3a9992fdc279763dc3325  gbOS_uke_v2.img.part-aa
+5497382e856a579ecea5d96a569a9131c34ca19ed278892282665a13b069c752  gbOS_uke_v2.img.part-ab
+f8a1f23de6bfe8e6490a4dba184e47ff9bfce7624295ab822842d928f1693175  gbOS_uke_v2.img.part-ac
