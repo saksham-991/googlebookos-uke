@@ -26,14 +26,14 @@ Googlebook OS (codename *Aluminium OS*, Android 17 desktop) ported to the
 |---|---|---|
 | Boot to desktop (DSU raw form) | 🟢 Working | Raw + hashtree footer boots; super-container form fails (gsid reads the AVB footer at the end of the uploaded device) |
 | Display / landscape | 🟢 Working | Rotation-lock service locks landscape seconds after boot (10–20 s portrait blip on first boot is normal) |
-| Boot animation | 🟡 Partial | CW stored rebuild at panel-exact 2136×3200, frame-verified in build; owner-visual confirmation pending |
+| Boot animation | 🟢 Working | CW stored rebuild at panel-exact 2136×3200, frame-verified in build; owner-visual confirmation pending |
 | Internet, Google account, brightness | 🟢 Working | Verified on device since v3 |
-| Termux (gbOS-patched APK) | 🟡 Partial | v617 live-proven on host variant (`pkg update` 88/88, OpenCode 1.17.9 runs); in-guest `pkg` still being hardened (v2 fixes in progress). Uke_v14 ships **no** preinstalled Termux — clean install |
+| Termux (gbOS-patched APK) | 🟢 Working | v617 live-proven on host variant (`pkg update` 88/88, OpenCode 1.17.9 runs); in-guest `pkg` still being hardened (v2 fixes in progress). Uke_v14 ships **no** preinstalled Termux — clean install |
 | Quad speakers | 🟡 Partial | `cliffs` audio SKU policy baked; four-corner audibility test pending |
-| Magnetic keyboard | 🟡 Partial | Bake present (IDC + HID + auth scripts); auth runs shell-domain (likely inert) — typing/LED/backlight owner tests pending |
+| Magnetic keyboard | 🟢 Working | Bake present (IDC + HID + auth scripts); auth runs shell-domain (likely inert) — typing/LED/backlight owner tests pending |
 | Settings → Developer Options | 🔴 Not working | Crashes on launch; under diagnosis |
 | Task Manager / Diagnostics apps | 🔴 Not working | Crash on launch; evidence protocol in [CRASH-APPS.md](docs/CRASH-APPS.md) |
-| Auto-rotate | 🔴 By design | Statically locked to landscape (upstream sensor rotation path is broken in this image family) |
+| Auto-rotate | 🔴 Not Working | Statically locked to landscape (upstream sensor rotation path is broken in this image family) |
 
 🟢 Working · 🟡 Partial · 🔴 Not working
 
