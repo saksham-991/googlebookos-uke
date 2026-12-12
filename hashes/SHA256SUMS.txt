@@ -26,3 +26,9 @@ a1751302647ed93358a6ba9878b255d2cd0c949bc1d87a67cb547fb9d292785a  gbOS_uke_v0.im
 7bfb92315b7428daaffb62699899a0702d7c123e61a3a9992fdc279763dc3325  gbOS_uke_v2.img.part-aa
 5497382e856a579ecea5d96a569a9131c34ca19ed278892282665a13b069c752  gbOS_uke_v2.img.part-ab
 f8a1f23de6bfe8e6490a4dba184e47ff9bfce7624295ab822842d928f1693175  gbOS_uke_v2.img.part-ac
+# gbOS_uke_v2.img RAW non-sparse form (6952017920B physical==logical; supersedes sparse parts above; content identical to v2.1 sparse 8a37c81c...)
+8fd4244c52425770aacbd2865bef605fe6cd29b446ef9590fbffcbfd00890991  gbOS_uke_v2.img
+4fbd0c455226631fa5d9a8d5ee22d8ed19ff1875c6c7355dbe5210ff785c8df9  gbOS_uke_v2.img.part-aa
+7c1ec2024eb5de376f96d6dda794100a00655d9baa026e2b4ee3aaa2dbbe7875  gbOS_uke_v2.img.part-ab
+e8cde120eae27a747b6a829c926363bb89b0a2d8a6e93468b2cb49da87f486b2  gbOS_uke_v2.img.part-ac
+ce94011938c21fa0e96dbd41b577d5116800e2e89a3605d6b738f51d1a6aac90  gbOS_uke_v2.img.part-ad
