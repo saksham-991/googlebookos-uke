@@ -1,32 +1,45 @@
 # Googlebook OS for Xiaomi Pad 7 (`uke`)
 
-**Production DSU release — boots to a working desktop on Xiaomi Pad 7.**
 Googlebook OS (codename *Aluminium OS*, Android 17 desktop) ported to the
-**Xiaomi Pad 7 / POCO Pad X1** (`uke`, Snapdragon 7+ Gen 3, ARM64), installed
-as a Dynamic System Update — **no flashing, stock system untouched**, uninstall
-is one reboot away.
+**Xiaomi Pad 7 / POCO Pad X1** — installed as a Dynamic System Update,
+**no flashing, stock system untouched**, uninstall is one reboot away.
 
-> Not affiliated with Google or Xiaomi. Googlebook OS is proprietary Google
-> software; this repository ships original build scripts, patches and
-> documentation, plus a ready-built image in **Releases**. Donor images are
-> never required from this repo — builds start from the official Google GSI.
+> [!WARNING]
+> Install DSU images with the **Sideloader app only** — the `gsi_tool install`
+> shell CLI is broken (rc70, proven against a known-good image). Always
+> uninstall any existing DSU in Sideloader first so exactly one guest exists.
+> The bundled Termux APK uses a **new signer**: uninstall any old Termux
+> before installing it (see Termux below).
 
-## ✅ Proven on device
+## Start here
 
-| Build | Form | On-device result |
+- **Installing the port:** read the [Owner Guide](docs/OWNER-GUIDE.md) and
+  download `gbOS_overhaul4.img` (or its 3 parts) from the
+  [v1.3.0 release](https://github.com/saksham-991/googlebookos-uke/releases/tag/v1.3.0).
+- **Evidence:** every headline claim is tied to its proof in
+  [VERIFICATION.md](docs/VERIFICATION.md); the full story is in
+  [JOURNEY.md](docs/JOURNEY.md).
+
+## Support status
+
+| Component | Status | Notes |
 |---|---|---|
-| v1 | super container, footerless | boot fails (superseded) |
-| v2 | super + footer + descriptors | boot fails (superseded) |
-| **v3** | **raw + hashtree footer** | **Boots to desktop** — animation, Google account, internet, brightness all working |
-| v4 | v3 + stock orientation props | Boots (same proven desktop; props alone do not rotate — retained for mount compensation) |
-| **v5** | **v4 + rotation-lock service** | **Landscape proven on device** (seconds after boot, then persistent) |
-| v6 | v5 + rebuilt bootanim | Desktop landscape; animation absent (trim-file defect, since fixed) |
-| **v7** | **v6 + trim-regen exact-res animation** | Desktop landscape; animation absent (superseded by v8/overhaul CW stored rebuild) |
-| **v1.3.0 overhaul4** | **overhaul3 content minus preinstalled Termux** | **Current build** — build-proven + final-image audit PASS; owner boot confirmation pending |
+| Boot to desktop (DSU raw form) | 🟢 Working | Raw + hashtree footer boots; super-container form fails (gsid reads the AVB footer at the end of the uploaded device) |
+| Display / landscape | 🟢 Working | Rotation-lock service locks landscape seconds after boot (10–20 s portrait blip on first boot is normal) |
+| Boot animation | 🟡 Partial | CW stored rebuild at panel-exact 2136×3200, frame-verified in build; owner-visual confirmation pending |
+| Internet, Google account, brightness | 🟢 Working | Verified on device since v3 |
+| Termux (gbOS-patched APK) | 🟡 Partial | v617 live-proven on host variant (`pkg update` 88/88, OpenCode 1.17.9 runs); in-guest `pkg` still being hardened (v2 fixes in progress). Overhaul4 ships **no** preinstalled Termux — clean install |
+| Quad speakers | 🟡 Partial | `cliffs` audio SKU policy baked; four-corner audibility test pending |
+| Magnetic keyboard | 🟡 Partial | Bake present (IDC + HID + auth scripts); auth runs shell-domain (likely inert) — typing/LED/backlight owner tests pending |
+| Settings → Developer Options | 🔴 Not working | Crashes on launch; under diagnosis |
+| Task Manager / Diagnostics apps | 🔴 Not working | Crash on launch; evidence protocol in [CRASH-APPS.md](docs/CRASH-APPS.md) |
+| Auto-rotate | 🔴 By design | Statically locked to landscape (upstream sensor rotation path is broken in this image family) |
 
-Every claim above is tied to evidence in [VERIFICATION.md](docs/VERIFICATION.md).
+🟢 Working · 🟡 Partial · 🔴 Not working
 
-## 📥 Download the production image (Releases)
+Developer-level evidence and blockers: [VERIFICATION.md](docs/VERIFICATION.md).
+
+## Downloads and building
 
 GitHub caps release assets at 2 GB, so the 5,161,645,424-byte sparse
 `gbOS_overhaul4.img` (v1.3.0) ships as three equal parts. Assemble and verify:
@@ -40,49 +53,47 @@ sha256sum gbOS_overhaul4.img
 Per-part SHA-256: [`hashes/parts-v13.sha256`](hashes/parts-v13.sha256) ·
 All hashes: [`hashes/SHA256SUMS.txt`](hashes/SHA256SUMS.txt)
 
-## 📱 Termux APK (gbOS-patched) — v1.2.0 asset `termux_gbOS_patched.apk`
+**Install (5 minutes, full guide in [OWNER-GUIDE.md](docs/OWNER-GUIDE.md)):**
 
-Patched Termux (v0.118.0, package `com.termux`) that works inside the DSU
-guest (HSUM user 10): dynamic-prefix preload interposer, relocated dpkg
-wrapper, single fast mirror (packages-cf.termux.org), `gbos-parallel`
-parallel-prefetch installs. Live-proven: fresh install → `pkg update -y`
-88/88 → OpenCode `.deb` runs (1.17.9).
-
-> ⚠️ **New signer (cert SHA-256 `0504adbf70bcad6b2d91df1ddc46c30005cbf0f171aa93a33115e1fed1ad3fa6`).**
-> Overhaul4 ships **no** preinstalled Termux — clean install after first boot.
-> On older ROMs with a preinstalled Termux, uninstall it first (signer
-> mismatch aborts update-over),
-> then install. APK SHA-256:
-> `7056765f65f7511205e19576a30bd6beb18b07dea7350a16afbe61eb880541e`.
-> DSU guest user-10 only — do not install on a normal user-0 boot.
-
-## 🚀 Install (5 minutes, full guide in [OWNER-GUIDE.md](docs/OWNER-GUIDE.md))
-
-1. **Sideloader → uninstall** any existing DSU.
-2. **Sideloader → install** the assembled image (userdata 8 GB if offered).
-   ⚠️ Install via Sideloader only — the `gsi_tool install` shell CLI is
-   broken (rc70, proven against a known-good control image).
-3. **Verify before Restart** (root shell): `gsi_tool status` must show AVB
-   pubkey `cdbb77177f731920bbe0a0f94f84d9038ae0617d` and `lp_metadata` must
-   exist. `[NONE]` = wrong form — stop.
+1. Sideloader → **Uninstall** any existing DSU.
+2. Sideloader → **Install** `gbOS_overhaul4.img` (userdata 8 GB if offered).
+3. **Verify before Restart:** `gsi_tool status` AVB pubkey must read
+   `cdbb77177f731920bbe0a0f94f84d9038ae0617d` and `lp_metadata` must exist.
+   `[NONE]` = wrong form — stop.
 4. Tap **Restart**. Long first boot is normal.
 5. Exit anytime by rebooting to stock, or uninstall in Sideloader.
 
-## 🔨 Build it yourself (byte-reproducible)
+### Termux APK (gbOS-patched) — v1.2.0 asset `termux_gbOS_patched.apk`
+
+Patched Termux (v0.118.0, package `com.termux`) for the DSU guest (HSUM
+user 10): dynamic-prefix preload interposer, relocated dpkg wrapper,
+single fast mirror (packages-cf.termux.org), `gbos-parallel` installs.
+
+> [!WARNING]
+> New signer (cert SHA-256
+> `0504adbf70bcad6b2d91df1ddc46c30005cbf0f171aa93a33115e1fed1ad3fa6`), and
+> overhaul4 ships no preinstalled Termux — clean install after first boot.
+> On older ROMs with a preinstalled Termux, uninstall it first (signer
+> mismatch aborts update-over). APK SHA-256:
+> `7056765f65f7511205e19576a30bd6beb18b07dea7350a16afbe61eb880541e`.
+> DSU guest user-10 only — do not install on a normal user-0 boot.
+
+To build overhaul4 yourself:
 
 ```bash
 # prerequisites: official GSI system.img (sha256 in hashes/SHA256SUMS.txt),
-# avbtool, img2simg, debugfs (e2fsprogs), python3, AOSP testkey_rsa2048.pem
-bash scripts/build-raw-v4.sh <system.img> <testkey_rsa2048.pem> <output-dir>
-bash scripts/verify-image.sh <built-image>
+# avbtool, img2simg, debugfs (e2fsprogs), python3 + Pillow 13.0.0, AOSP testkey_rsa2048.pem
+bash scripts/build-raw-v8.sh   # overhaul4 pipeline (copy -> flips -> props ->
+                               # rotlock -> CW bootanim -> audio -> keyboard ->
+                               # footer -> sparse -> final-image gate)
+bash scripts/verify-image.sh gbOS_overhaul4.img
 ```
 
-Omit the prop-append block to reproduce v3 exactly. The build is
-copy-based (source image never modified), gate-checked at every step
-(byte readbacks, slack assert, `verify_image` hash-pass, pubkey assert,
-sparse sanity), and ends with a source-untouched SHA-256 proof.
+`build-raw-v4.sh` reproduces v3/v4 only. The build is copy-based (source
+never modified), gate-checked at every step, and ends with a final-image
+audit of the deliverable itself plus a source-untouched SHA-256 proof.
 
-## 📚 Documentation
+## Documentation
 
 | Doc | Contents |
 |---|---|
@@ -96,25 +107,12 @@ sparse sanity), and ends with a source-untouched SHA-256 proof.
 | [scripts/vm/](scripts/vm/README.md) | QEMU harness that proved the engine leg (init → vold → zygote → SystemServer) |
 | [docs/archive/](docs/archive/) | Early research scaffold (Dec 2026), kept for history |
 
-## ⚠️ Known limitations
-
-- **Task Manager / Diagnostics crash** on launch — under diagnosis, evidence
-  protocol in [CRASH-APPS.md](docs/CRASH-APPS.md).
-- **Auto-rotate** is statically locked to landscape (the upstream sensor
-  rotation path is broken in this image family, as on official ChromeOS
-  laptops) — display is landscape from boot by design.
-- **Boot animation** in v7 is rebuilt at panel-exact 2136×3200 (pre-rotated
-  for the landscape grip); final visual confirmation rides the owner's next boot.
-- **Settings → Developer Options crashes** — under diagnosis, evidence
-  protocol in [CRASH-APPS.md](docs/CRASH-APPS.md). (Termux is resolved:
-  overhaul4 ships none preinstalled; install the v617 APK above —
-  `pkg update -y` live-proven 88/88 on the host variant.)
-
-## 🧭 The journey
+## The journey
 
 First documented GooglebookOS port to Xiaomi Pad 7 — built as a DSU on
-free-tier models (OpenCode agentic cli, using muse,hy4,nemotron,flint,DeepSeek) in ~15 hours.
-The three findings (VM engine proof, gsid footer-at-end semantics, rotation-as-state), the full evidence timeline,
+free-tier models (OpenCode agentic cli, using muse, hy4, nemotron, flint,
+DeepSeek) in ~15 hours. The three findings (VM engine proof, gsid
+footer-at-end semantics, rotation-as-state), the full evidence timeline,
 and every number behind the claims: **[docs/JOURNEY.md](docs/JOURNEY.md)**.
 
 ## License
