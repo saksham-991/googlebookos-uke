@@ -1,0 +1,6 @@
+id=gbos-basicfix
+name=gbOS-basicfix
+version=1
+versionCode=1
+author=supervisor
+description=Unified GoogleBookOS fixes: serviceability jar, audio effects, service contexts, rotation/logd/proc policies
