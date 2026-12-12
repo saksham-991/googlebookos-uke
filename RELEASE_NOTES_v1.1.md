@@ -1,4 +1,4 @@
-# GooglebookOS uke — v1.1 overhaul
+# GooglebookOS uke — v1.1 uke_v1
 
 **Landscape + boot animation + Termux fixes in one DSU image.**
 Built with a corrected single-copy pipeline and verified by extracting
@@ -6,22 +6,22 @@ the delivered file and re-checking every baked item from it.
 
 ## Image
 
-`gbOS_overhaul.img` — sparse Android image, 5,192,545,648 bytes
+`gbOS_uke_v0.img` — sparse Android image, 5,192,545,648 bytes
 (SHA-256 `a1751302647ed93358a6ba9878b255d2cd0c949bc1d87a67cb547fb9d292785a`),
 split into three equal release assets (`1730848550` / `1730848550` /
 `1730848548` bytes):
 
 | Part | SHA-256 |
 |---|---|
-| `gbOS_overhaul.img.part-aa` | `9d5c3bc91b3ae75d988a1038be6c2e64f912bc53a4e5121cdd67715ff8c54648` |
-| `gbOS_overhaul.img.part-ab` | `6b7903d5bef86afeec0e445c14ef3d30f4c5b6a46e268ac1fcf9cdbc37b41c1a` |
-| `gbOS_overhaul.img.part-ac` | `96cd2bfa1bdc4e88688720ae44949b4d509ffd6375e73ec6450e486a34d7ccce` |
+| `gbOS_uke_v0.img.part-aa` | `9d5c3bc91b3ae75d988a1038be6c2e64f912bc53a4e5121cdd67715ff8c54648` |
+| `gbOS_uke_v0.img.part-ab` | `6b7903d5bef86afeec0e445c14ef3d30f4c5b6a46e268ac1fcf9cdbc37b41c1a` |
+| `gbOS_uke_v0.img.part-ac` | `96cd2bfa1bdc4e88688720ae44949b4d509ffd6375e73ec6450e486a34d7ccce` |
 
 Assemble and verify:
 
 ```bash
-cat gbOS_overhaul.img.part-aa gbOS_overhaul.img.part-ab gbOS_overhaul.img.part-ac > gbOS_overhaul.img
-sha256sum gbOS_overhaul.img
+cat gbOS_uke_v0.img.part-aa gbOS_uke_v0.img.part-ab gbOS_uke_v0.img.part-ac > gbOS_uke_v0.img
+sha256sum gbOS_uke_v0.img
 # expect: a1751302647ed93358a6ba9878b255d2cd0c949bc1d87a67cb547fb9d292785a
 ```
 
@@ -51,7 +51,7 @@ sha256sum gbOS_overhaul.img
 ## Install — Xiaomi Pad 7
 
 1. Sideloader → **uninstall** any existing DSU.
-2. Sideloader → **install** the assembled `gbOS_overhaul.img`
+2. Sideloader → **install** the assembled `gbOS_uke_v0.img`
    (userdata 8 GB if offered). Sideloader only — the `gsi_tool install`
    shell CLI is broken (rc70, proven against a known-good control).
 3. **Verify before Restart** (root shell): `gsi_tool status` shows AVB

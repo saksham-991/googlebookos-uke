@@ -14,7 +14,7 @@ Googlebook OS (codename *Aluminium OS*, Android 17 desktop) ported to the
 ## Start here
 
 - **Installing the port:** read the [Owner Guide](docs/OWNER-GUIDE.md) and
-  download `gbOS_overhaul4.img` (or its 3 parts) from the
+  download `gbOS_uke_v1.img` (or its 3 parts) from the
   [v1.3.0 release](https://github.com/saksham-991/googlebookos-uke/releases/tag/v1.3.0).
 - **Evidence:** every headline claim is tied to its proof in
   [VERIFICATION.md](docs/VERIFICATION.md); the full story is in
@@ -28,7 +28,7 @@ Googlebook OS (codename *Aluminium OS*, Android 17 desktop) ported to the
 | Display / landscape | 🟢 Working | Rotation-lock service locks landscape seconds after boot (10–20 s portrait blip on first boot is normal) |
 | Boot animation | 🟡 Partial | CW stored rebuild at panel-exact 2136×3200, frame-verified in build; owner-visual confirmation pending |
 | Internet, Google account, brightness | 🟢 Working | Verified on device since v3 |
-| Termux (gbOS-patched APK) | 🟡 Partial | v617 live-proven on host variant (`pkg update` 88/88, OpenCode 1.17.9 runs); in-guest `pkg` still being hardened (v2 fixes in progress). Overhaul4 ships **no** preinstalled Termux — clean install |
+| Termux (gbOS-patched APK) | 🟡 Partial | v617 live-proven on host variant (`pkg update` 88/88, OpenCode 1.17.9 runs); in-guest `pkg` still being hardened (v2 fixes in progress). Uke_v14 ships **no** preinstalled Termux — clean install |
 | Quad speakers | 🟡 Partial | `cliffs` audio SKU policy baked; four-corner audibility test pending |
 | Magnetic keyboard | 🟡 Partial | Bake present (IDC + HID + auth scripts); auth runs shell-domain (likely inert) — typing/LED/backlight owner tests pending |
 | Settings → Developer Options | 🔴 Not working | Crashes on launch; under diagnosis |
@@ -42,11 +42,11 @@ Developer-level evidence and blockers: [VERIFICATION.md](docs/VERIFICATION.md).
 ## Downloads and building
 
 GitHub caps release assets at 2 GB, so the 5,161,645,424-byte sparse
-`gbOS_overhaul4.img` (v1.3.0) ships as three equal parts. Assemble and verify:
+`gbOS_uke_v1.img` (v1.3.0) ships as three equal parts. Assemble and verify:
 
 ```bash
-cat gbOS_overhaul4.img.part-aa gbOS_overhaul4.img.part-ab gbOS_overhaul4.img.part-ac > gbOS_overhaul4.img
-sha256sum gbOS_overhaul4.img
+cat gbOS_uke_v1.img.part-aa gbOS_uke_v1.img.part-ab gbOS_uke_v1.img.part-ac > gbOS_uke_v1.img
+sha256sum gbOS_uke_v1.img
 # expect: 0b147a89f79ca3aafa0e85cd8254e0de60e87c28bd99599287bfe1c163f828ce
 ```
 
@@ -56,7 +56,7 @@ All hashes: [`hashes/SHA256SUMS.txt`](hashes/SHA256SUMS.txt)
 **Install (5 minutes, full guide in [OWNER-GUIDE.md](docs/OWNER-GUIDE.md)):**
 
 1. Sideloader → **Uninstall** any existing DSU.
-2. Sideloader → **Install** `gbOS_overhaul4.img` (userdata 8 GB if offered).
+2. Sideloader → **Install** `gbOS_uke_v1.img` (userdata 8 GB if offered).
 3. **Verify before Restart:** `gsi_tool status` AVB pubkey must read
    `cdbb77177f731920bbe0a0f94f84d9038ae0617d` and `lp_metadata` must exist.
    `[NONE]` = wrong form — stop.
@@ -72,21 +72,21 @@ single fast mirror (packages-cf.termux.org), `gbos-parallel` installs.
 > [!WARNING]
 > New signer (cert SHA-256
 > `0504adbf70bcad6b2d91df1ddc46c30005cbf0f171aa93a33115e1fed1ad3fa6`), and
-> overhaul4 ships no preinstalled Termux — clean install after first boot.
+> uke_v1 ships no preinstalled Termux — clean install after first boot.
 > On older ROMs with a preinstalled Termux, uninstall it first (signer
 > mismatch aborts update-over). APK SHA-256:
 > `7056765f65f7511205e19576a30bd6beb18b07dea7350a16afbe61eb880541e`.
 > DSU guest user-10 only — do not install on a normal user-0 boot.
 
-To build overhaul4 yourself:
+To build uke_v1 yourself:
 
 ```bash
 # prerequisites: official GSI system.img (sha256 in hashes/SHA256SUMS.txt),
 # avbtool, img2simg, debugfs (e2fsprogs), python3 + Pillow 13.0.0, AOSP testkey_rsa2048.pem
-bash scripts/build-raw-v8.sh   # overhaul4 pipeline (copy -> flips -> props ->
+bash scripts/build-raw-v8.sh   # uke_v1 pipeline (copy -> flips -> props ->
                                # rotlock -> CW bootanim -> audio -> keyboard ->
                                # footer -> sparse -> final-image gate)
-bash scripts/verify-image.sh gbOS_overhaul4.img
+bash scripts/verify-image.sh gbOS_uke_v1.img
 ```
 
 `build-raw-v4.sh` reproduces v3/v4 only. The build is copy-based (source

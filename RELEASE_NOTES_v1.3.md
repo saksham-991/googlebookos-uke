@@ -1,6 +1,6 @@
-# GooglebookOS uke — v1.3.0 (overhaul4: full fixed ROM, no preinstalled Termux)
+# GooglebookOS uke — v1.3.0 (uke_v1: full fixed ROM, no preinstalled Termux)
 
-`gbOS_overhaul4.img` — sparse Android image, 5,161,645,424 bytes
+`gbOS_uke_v1.img` — sparse Android image, 5,161,645,424 bytes
 SHA-256: `0b147a89f79ca3aafa0e85cd8254e0de60e87c28bd99599287bfe1c163f828ce`
 Logical size 6,952,017,920 (PS), AVB hashtree footer, testkey pubkey SHA1
 `cdbb77177f731920bbe0a0f94f84d9038ae0617d`.
@@ -8,8 +8,8 @@ Logical size 6,952,017,920 (PS), AVB hashtree footer, testkey pubkey SHA1
 Assemble and verify:
 
 ```bash
-cat gbOS_overhaul4.img.part-aa gbOS_overhaul4.img.part-ab gbOS_overhaul4.img.part-ac > gbOS_overhaul4.img
-sha256sum gbOS_overhaul4.img
+cat gbOS_uke_v1.img.part-aa gbOS_uke_v1.img.part-ab gbOS_uke_v1.img.part-ac > gbOS_uke_v1.img
+sha256sum gbOS_uke_v1.img
 # expect: 0b147a89f79ca3aafa0e85cd8254e0de60e87c28bd99599287bfe1c163f828ce
 ```
 
@@ -18,7 +18,7 @@ Parts (each < 2 GB): `371dc146…` (aa) · `c3ccf592…` (ab) · `abb93a22…` (
 
 ## What's in it
 
-Overhaul3 content **minus the preinstalled Termux bundle** — that is the
+Uke_v13 content **minus the preinstalled Termux bundle** — that is the
 whole delta. Retained, all verified on the final deliverable image itself
 (simg2img census): landscape rotation-lock service + orientation props,
 CW stored bootanimation (both placements, wrongpath absent), audio SKU
@@ -35,7 +35,7 @@ signer cert `0504adbf…3fa6`) — the matching Termux build, live-proven:
 ## Install
 
 1. Stock boot → Sideloader → **Uninstall** any existing DSU.
-2. Sideloader → **Install** `gbOS_overhaul4.img` (userdata 8 GB if offered).
+2. Sideloader → **Install** `gbOS_uke_v1.img` (userdata 8 GB if offered).
    Sideloader only — `gsi_tool install` CLI is broken (rc70).
 3. **Before Restart:** `gsi_tool status` AVB pubkey must read
    `cdbb77177f731920bbe0a0f94f84d9038ae0617d` and `lp_metadata` must exist.

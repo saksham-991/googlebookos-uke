@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# build-raw-v8.sh -- gbOS_overhaul4: GSI system image + hashtree footer,
-# overhaul3 content MINUS the Termux bundle (owner order 2026-12-12: full
+# build-raw-v8.sh -- gbOS_uke_v1: GSI system image + hashtree footer,
+# uke_v0 content MINUS the Termux bundle (owner order 2026-12-12: full
 # fixed ROM without preinstalled Termux; base GSI has no Termux, omission
 # is structural -- /product/app/Termux, gbos-termuxlink.rc and
 # termux_link.sh are simply never added, and the final gate asserts it).
 #
 # Spine: build-raw-v7.sh (flips + props + rotlock + bootanim + slack +
-# footer) corrected per overhaul2 forensics + overhaul3 deltas:
+# footer) corrected per uke_v0 forensics + uke_v0 deltas:
 #   - CW bootanim: ROTATE_270 + STORED (methods {0}) + trim regen,
 #     free-space DIE gate (no silent skip), Pillow pinned 13.0.0
 #   - props3: orientation270 + ignore_hwc + ro.vendor.audio.sku=cliffs
@@ -14,7 +14,7 @@
 #   - keyboard bake: kbd_fix.zip payload (14/14 pinned, guard strips)
 #     + authored gbos-kbd.rc (shell seclabel services)
 #   - unique mktemp staged dir + flock whole build + single canonical
-#     staged SHIP path (overhaul2 Frankenbuild lesson)
+#     staged SHIP path (uke_v0 Frankenbuild lesson)
 #   - per-step sha/cmp asserts, UNSUPPRESSED debugfs errors (logged)
 #   - e2fsck -fn pre-footer gate on the ship copy
 #   - MANDATORY final-image gate: simg2img the deliverable and census
@@ -37,7 +37,7 @@ INPUT="${INPUT:-$WORKDIR/vm/system.img}"
 VENDOR_IMG="${VENDOR_IMG:-$WORKDIR/vm/vendor.img}"
 KBD_ZIP="${KBD_ZIP:-$WORKDIR/vm/kbd_fix.zip}"
 KEY="${KEY:-$WORKDIR/avb/test/data/testkey_rsa2048.pem}"
-OUT="${OUT:-$WORKDIR/ovh4/gbOS_overhaul4.img}"
+OUT="${OUT:-$WORKDIR/ovh4/gbOS_uke_v1.img}"
 TMPDIR_W="${TMPDIR_W:-$WORKDIR/ovh4/tmp}"
 PS="${PS:-6952017920}"
 EXPECTED_SIZE=6884909056

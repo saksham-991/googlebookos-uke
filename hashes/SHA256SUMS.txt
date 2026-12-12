@@ -13,9 +13,9 @@ b89841ecbb634bf9c19ba6403487a747a3a18d0729060a27f4505af1cb1ffcb8  gbOS_final2.im
 8f4efc60a797048951662554a384971fc4325412fddbe116ab6fa9c7877da865  gbOS_raw4.img (v6 + bootanim rebuild — trim defect, superseded)
 af3360155153086cecd8ff7630e25aec7ef0cd4455a8b5bdf6823957290e7e76  gbOS_raw5.img (v7 trim-regen exact-res bootanim — current build)
 7056765f65f7511205e19576a30bd6beb18b07dea7350a16afbe61eb880541e  termux_gbOS_patched.apk (v1.2.0 v617 add13b; signer cert SHA-256 0504adbf70bcad6b2d91df1ddc46c30005cbf0f171aa93a33115e1fed1ad3fa6 — clean install, not preinstalled)
-a1751302647ed93358a6ba9878b255d2cd0c949bc1d87a67cb547fb9d292785a  gbOS_overhaul.img (v1.1 overhaul: landscape lock + stored exact-res bootanim CW flip + patched Termux preinstall + audio SKU bake)
+a1751302647ed93358a6ba9878b255d2cd0c949bc1d87a67cb547fb9d292785a  gbOS_uke_v0.img (v1.1 uke_v1: landscape lock + stored exact-res bootanim CW flip + patched Termux preinstall + audio SKU bake)
 #
-0b147a89f79ca3aafa0e85cd8254e0de60e87c28bd99599287bfe1c163f828ce  gbOS_overhaul4.img (v1.3.0 overhaul4: overhaul3 content minus preinstalled Termux/termux-link — landscape lock + CW bootanim + audio SKU bake + keyboard bake)
+0b147a89f79ca3aafa0e85cd8254e0de60e87c28bd99599287bfe1c163f828ce  gbOS_uke_v1.img (v1.3.0 uke_v1: uke_v0 content minus preinstalled Termux/termux-link — landscape lock + CW bootanim + audio SKU bake + keyboard bake)
 #
 # AVB signing public-key fingerprint (AOSP testkey, NOT a file hash):
 #   cdbb77177f731920bbe0a0f94f84d9038ae0617d

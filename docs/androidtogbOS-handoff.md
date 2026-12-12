@@ -20,14 +20,14 @@
 
 - **Device:** Xiaomi Pad 7 (`uke`, SM8635 family), stock crDroid host.
 - **Guest:** Googlebook OS (Android 17 desktop GSI) via DSU, image
-  `gbOS_overhaul.img` — SHA-256:
+  `gbOS_uke_v0.img` — SHA-256:
   `88aa98df41f63036a12097edcbc4012878536bfef07bfa1665f1368f63a5c4c2`
   (5,172,299,120 B sparse, AVB testkey pubkey SHA1
   `cdbb77177f731920bbe0a0f94f84d9038ae0617d`).
 - **Lineage:** v1/v2 super-container (boot-failed) → v3 raw (first desktop
   boot) → v4 +orientation props (still portrait) → v5 +rotation lock
   (landscape proven) → v6/v7 bootanim rebuilds (absent: zip defects) →
-  v8 stored-zip bootanim (displayed, 180° flipped) → **v9 overhaul
+  v8 stored-zip bootanim (displayed, 180° flipped) → **v9 uke_v1
   (current): CW flip fixed, keyboard-fix baked, Magisk app preinstalled**.
 - **Proven working on device:** desktop + Google account + internet +
   brightness; landscape lock (10–20 s after boot, then persistent);

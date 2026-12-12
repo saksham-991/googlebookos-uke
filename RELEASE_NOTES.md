@@ -67,7 +67,7 @@ This build stubs that single guard method to always-true; everything
 else is verbatim v0.118.0. Signed with a project key (cert SHA-256
 `25965255bd025260dff8efeb0c7d4c25ae0720676e62fc6384e04e2cf7f3ccfe`) —
 **uninstall stock Termux first** (signature differs), then install.
-Also preinstalled inside `gbOS_overhaul.img`.
+Also preinstalled inside `gbOS_uke_v0.img`.
 
 ## Known limitations
 
