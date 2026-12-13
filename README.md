@@ -1,14 +1,14 @@
 <p align="center">
-  <a href="https://github.com/saksham-991/googlebookos-uke/releases/tag/v1.3.0">
-    <img alt="Googlebook OS for Xiaomi Pad 7 (uke) — gbOS_uke_v1: Aluminium OS as a DSU, no flashing, stock untouched" width="880" src="https://img.shields.io/badge/GooglebookOS_uke_v1-0d0e12?style=flat-square&logo=android&logoColor=8b95f0" />
+  <a href="https://github.com/saksham-991/googlebookos-uke/releases/tag/v1.4.0">
+    <img alt="Googlebook OS for Xiaomi Pad 7 (uke) — gbOS_uke_v2: Aluminium OS as a DSU, no flashing, stock untouched" width="880" src="https://img.shields.io/badge/GooglebookOS_uke_v2-0d0e12?style=flat-square&logo=android&logoColor=8b95f0" />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/saksham-991/googlebookos-uke/releases/tag/v1.3.0"><img alt="Release v1.3.0" src="https://img.shields.io/badge/Release-v1.3.0-0d0e12?style=flat-square&logo=github&logoColor=8b95f0" /></a>
-  <a href="https://github.com/saksham-991/googlebookos-uke/releases/tag/v1.3.0"><img alt="gbOS_uke_v1 ROM" src="https://img.shields.io/badge/gbOS_uke_v1-ROM-0d0e12?style=flat-square&logo=android&logoColor=8b95f0" /></a>
-  <a href="https://github.com/saksham-991/googlebookos-uke/releases/download/v1.3.0/termux_gbOS_patched.apk"><img alt="Termux APK" src="https://img.shields.io/badge/Termux_APK-gbOS_patched-0d0e12?style=flat-square&logo=android&logoColor=8b95f0" /></a>
-  <a href="https://github.com/saksham-991/googlebookos-uke/releases/download/v1.3.0/termux_gbOS_patched_x86_64.apk"><img alt="Termux APK x86_64" src="https://img.shields.io/badge/Termux_APK_x86_64-official_Googlebooks-0d0e12?style=flat-square&logo=android&logoColor=8b95f0" /></a>
+  <a href="https://github.com/saksham-991/googlebookos-uke/releases/tag/v1.4.0"><img alt="Release v1.4.0" src="https://img.shields.io/badge/Release-v1.4.0-0d0e12?style=flat-square&logo=github&logoColor=8b95f0" /></a>
+  <a href="https://github.com/saksham-991/googlebookos-uke/releases/tag/v1.4.0"><img alt="gbOS_uke_v2 ROM" src="https://img.shields.io/badge/gbOS_uke_v2-ROM-0d0e12?style=flat-square&logo=android&logoColor=8b95f0" /></a>
+  <a href="https://github.com/saksham-991/googlebookos-uke/releases/download/v1.4.0/termux_gbOS_patched.apk"><img alt="Termux APK" src="https://img.shields.io/badge/Termux_APK-gbOS_patched-0d0e12?style=flat-square&logo=android&logoColor=8b95f0" /></a>
+  <a href="https://github.com/saksham-991/googlebookos-uke/releases/download/v1.3.1/termux_gbOS_patched_x86_64.apk"><img alt="Termux APK x86_64" src="https://img.shields.io/badge/Termux_APK_x86_64-official_Googlebooks-0d0e12?style=flat-square&logo=android&logoColor=8b95f0" /></a>
   <a href="docs/OWNER-GUIDE.md"><img alt="Owner Guide" src="https://img.shields.io/badge/Owner_Guide-Install-0d0e12?style=flat-square&logo=gitbook&logoColor=8b95f0" /></a>
   <a href="docs/VERIFICATION.md"><img alt="Verification" src="https://img.shields.io/badge/Verification-Evidence-0d0e12?style=flat-square&logo=verified&logoColor=8b95f0" /></a>
 </p>
@@ -27,8 +27,8 @@ Googlebook OS (codename *Aluminium OS*, Android 17 desktop) ported to the
 ## Start here
 
 - **Installing the port:** read the [Owner Guide](docs/OWNER-GUIDE.md) and
-  download `gbOS_uke_v1.img` (or its 3 parts) from the
-  [v1.3.0 release](https://github.com/saksham-991/googlebookos-uke/releases/tag/v1.3.0).
+  download `gbOS_uke_v2.img` (or its 3 parts) from the
+  [v1.4.0 release](https://github.com/saksham-991/googlebookos-uke/releases/tag/v1.4.0).
 - **Evidence:** every headline claim is tied to its proof in
   [VERIFICATION.md](docs/VERIFICATION.md); the full story is in
   [JOURNEY.md](docs/JOURNEY.md).
@@ -83,7 +83,7 @@ All hashes: [`hashes/SHA256SUMS.txt`](hashes/SHA256SUMS.txt)
 4. Tap **Restart**. Long first boot is normal.
 5. Exit anytime by rebooting to stock, or uninstall in Sideloader.
 
-### Termux APK (gbOS-patched) — v1.2.0 asset `termux_gbOS_patched.apk`
+### Termux APK (gbOS-patched) — v1.4.0 bonus asset `termux_gbOS_patched.apk`
 
 Patched Termux (v0.118.0, package `com.termux`) for the DSU guest (HSUM
 user 10): dynamic-prefix preload interposer, relocated dpkg wrapper,
@@ -92,26 +92,29 @@ single fast mirror (packages-cf.termux.org), `gbos-parallel` installs.
 > [!WARNING]
 > New signer (cert SHA-256
 > `0504adbf70bcad6b2d91df1ddc46c30005cbf0f171aa93a33115e1fed1ad3fa6`), and
-> uke_v1 ships no preinstalled Termux — clean install after first boot.
+> uke_v2 ships no preinstalled Termux — clean install after first boot.
 > On older ROMs with a preinstalled Termux, uninstall it first (signer
 > mismatch aborts update-over). APK SHA-256:
 > `940ef0b775619e8801d9d0f57ffc60ab3ae8027fdfcb6b3dfaa4b36798a1cf19`.
 > DSU guest user-10 only — do not install on a normal user-0 boot.
 
-To build uke_v1 yourself:
+To build the current release yourself:
 
 ```bash
-# prerequisites: official GSI system.img (sha256 in hashes/SHA256SUMS.txt),
-# avbtool, img2simg, debugfs (e2fsprogs), python3 + Pillow 13.0.0, AOSP testkey_rsa2048.pem
-bash scripts/build-raw-v8.sh   # uke_v1 pipeline (copy -> flips -> props ->
-                               # rotlock -> CW bootanim -> audio -> keyboard ->
-                               # footer -> sparse -> final-image gate)
-bash scripts/verify-image.sh gbOS_uke_v1.img
+# prerequisites: gbOS_uke_v1.img (v1.3.0) as base source, gbOS-basicfix/ tree,
+# avbtool, img2simg/simg2img, debugfs (e2fsprogs), python3 + Pillow 13.0.0,
+# AOSP testkey_rsa2048.pem, host /system/bin/secilc for the cil gate
+BASE_V1=1 BOOTANIM_V1=1 bash scripts/build-raw-v17.sh   # v1-final base ->
+  # sprint fixes (jar, audio, upstream keyboard, rotroll, cil appends) ->
+  # footer -> sparse -> final-image gate
+bash scripts/verify-image.sh gbOS_uke_v2.img
 ```
 
-`build-raw-v4.sh` reproduces v3/v4 only. The build is copy-based (source
-never modified), gate-checked at every step, and ends with a final-image
-audit of the deliverable itself plus a source-untouched SHA-256 proof.
+Lineage: `build-raw-v8.sh` = v1.3.0 (`gbOS_uke_v1`), v10–v17 = v1.4.0
+development (bisects + final all-fixes build; see `logs/` in the working
+tree and commit history). The build is copy-based (base never modified),
+gate-checked at every step, and ends with a final-image audit of the
+deliverable itself plus a source-untouched SHA-256 proof.
 
 ## Documentation
 
