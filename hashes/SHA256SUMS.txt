@@ -32,3 +32,19 @@ f8a1f23de6bfe8e6490a4dba184e47ff9bfce7624295ab822842d928f1693175  gbOS_uke_v2.im
 7c1ec2024eb5de376f96d6dda794100a00655d9baa026e2b4ee3aaa2dbbe7875  gbOS_uke_v2.img.part-ab
 e8cde120eae27a747b6a829c926363bb89b0a2d8a6e93468b2cb49da87f486b2  gbOS_uke_v2.img.part-ac
 ce94011938c21fa0e96dbd41b577d5116800e2e89a3605d6b738f51d1a6aac90  gbOS_uke_v2.img.part-ad
+# gbOS_uke_bisect1.img (bisect #1 sparse: SVC=0 PLATCTX=0 AUDIOFX=0 DROP_REPAIR=0 on v11 lineage; big-4 reverted to v1 bytes)
+1b3999aaca81680e0bfbd61f0cca15b3660f739ffbb7bf74ae9a14b0f3b48940  gbOS_uke_bisect1.img
+# gbOS_uke_bisect2.img (bisect #2 sparse: v1 CONTENT WHOLESALE on candidate base f84713d3, zero file deltas vs v1 finals)
+6c56bdf0c4c0825947f53f8790e6220c11e64e5ce3b88eef5be26b2ed1f4b7f1  gbOS_uke_bisect2.img
+# gbOS_uke_v2.img v2.1 REBUILT on v1-final base (supersedes candidate-base sparse 8a37c81c + raw 8fd4244c; sparse form)
+b99581f8ef202b4d9bf56107ff529cf41df2995bca34b114c164101a49a2fedb  gbOS_uke_v2.img
+# gbOS_uke_v3.img (v3 on v1-final base b99581f8 lineage: props restored, upstream keyboard root orchestrator, cil-append STEP5+DevOptions, voverlay, rotroll)
+5a8bf7e20941e47bd97e9fe6053432ba93f22cc4635007c939ddefff3a99620f  gbOS_uke_v3.img
+# gbOS_uke_v4.img (v4 = v3 MINUS sepolicy: CILAPPEND=0 stock plat cil a351e640, PLATCTX=2 verbatim a486fcd5 no midevauth; all else v3-identical)
+80e4b8f13c01086eded9dc4da4a7de55b3cc339c66b9817c065d568ec0dcea35  gbOS_uke_v4.img
+# gbOS_uke_v5.img (v4 + corrected grouped cil appends secilc-rc0, mapping formula sha256(plat+202604.cil), midevauth ctx 807c4b9e, acceldef boot_completed retry)
+793eff4f71cba1d14aa046631b98b1283ace6482a1ff83dfb44953fe3e99fa94  gbOS_uke_v5.img
+5ad7cec37e8c82f1667878e709fa078a9f698042eebb9804ab57b42877f5d13c  gbOS_uke_v2.img.part-aa
+dfea9fdd6480f4255149b5a010a506d976086414266850757d4bb65c4bdc11dc  gbOS_uke_v2.img.part-ab
+99ca4e9c09942cfb129331ca056204aaf04892141c1d4958e9d1572cba6dd8d8  gbOS_uke_v2.img.part-ac
+# gbOS_uke_v2 v5 sparse parts (v1-final base, all sprint fixes, device-verified boots)

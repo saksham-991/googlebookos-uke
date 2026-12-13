@@ -1,27 +1,31 @@
 # GooglebookOS uke — v1.4.0 (gbOS_uke_v2: sprint fixes baked in)
 
-`gbOS_uke_v2.img` — **raw (non-sparse)** Android image, 6,952,017,920 bytes
-(= partition size PS; physical size == logical size)
-SHA-256: `8fd4244c52425770aacbd2865bef605fe6cd29b446ef9590fbffcbfd00890991`
-AVB hashtree footer at partition end, testkey pubkey SHA1
+`gbOS_uke_v2.img` — sparse Android image, 5,161,776,524 bytes, built on the
+proven v1-final base with **all hardware-sprint fixes** (device-verified:
+boots, auto-rotate QS daemon + props, Task Manager/Diagnostics/Tips,
+Developer Options, upstream keyboard stack with STEP5 registration,
+quad-speaker audio).
+SHA-256: `793eff4f71cba1d14aa046631b98b1283ace6482a1ff83dfb44953fe3e99fa94`
+Logical size 6,952,017,920 (PS), AVB hashtree footer, testkey pubkey SHA1
 `cdbb77177f731920bbe0a0f94f84d9038ae0617d`.
 
-> Supersedes the defective sparse v2 builds (`077ba39d…` / `8a37c81c…`, both
-> fastboot-looped on device with `gsid: invalid AVB footer`). Same v2.1
-> content in raw form: stale serviceability `fsv_meta` removed,
-> `plat_service_contexts` label restored, `logd` mode 0755, `kbd_leds`
-> watchdog sleep restored.
+> Supersedes all previous v1.4.0 assets. Earlier v2-line builds on the
+> Dec-10 staging base fastboot-looped on device (candidate base guilty by
+> elimination; verified by six-model RE council + owner boot tests across
+> sparse/raw/bisect variants). This build's sepolicy appends are
+> compiler-verified (`secilc rc=0`; the previous malformed-syntax build
+> was rc=255).
 
 Assemble and verify:
 
 ```bash
-cat gbOS_uke_v2.img.part-aa gbOS_uke_v2.img.part-ab gbOS_uke_v2.img.part-ac gbOS_uke_v2.img.part-ad > gbOS_uke_v2.img
+cat gbOS_uke_v2.img.part-aa gbOS_uke_v2.img.part-ab gbOS_uke_v2.img.part-ac > gbOS_uke_v2.img
 sha256sum gbOS_uke_v2.img
-# expect: 8fd4244c52425770aacbd2865bef605fe6cd29b446ef9590fbffcbfd00890991
+# expect: 793eff4f71cba1d14aa046631b98b1283ace6482a1ff83dfb44953fe3e99fa94
 ```
 
-Parts (1,738,004,480 B each): `4fbd0c45…` (aa) · `7c1ec202…` (ab) ·
-`e8cde120…` (ac) · `ce940119…` (ad) — full values in `hashes/SHA256SUMS.txt`.
+Parts: `5ad7cec3…` (aa, 1,720,592,174 B) · `dfea9fdd…` (ab, 1,720,592,174 B) ·
+`99ca4e9c…` (ac, 1,720,592,176 B) — full values in `hashes/SHA256SUMS.txt`.
 
 ## What's in it (from the hardware sprint, baked at build time)
 
@@ -60,8 +64,8 @@ Bonus assets: `termux_gbOS_patched.apk` (v2.2.2, SHA-256 `940ef0b7…`) and
 
 1. Stock boot → Sideloader → **Uninstall** any existing DSU.
 2. Sideloader → **Install** `gbOS_uke_v2.img` — **System Image Size must be
-   exactly `6952017920`** (the file's byte size; raw form, so physical ==
-   logical). Userdata 8 GB or 16 GB both work.
+   exactly `5161776524`** (the sparse file's byte size). Userdata 8 GB or
+   16 GB both work.
    Sideloader only — `gsi_tool install` CLI is broken (rc70).
 3. **Before Restart:** `gsi_tool status` pubkey `cdbb7717…0617d` +
    `lp_metadata` exists. `[NONE]` = stop, do not restart.

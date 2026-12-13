@@ -54,15 +54,17 @@ Developer-level evidence and blockers: [VERIFICATION.md](docs/VERIFICATION.md).
 
 ## Downloads and building
 
-Current release **v1.4.0** — `gbOS_uke_v2.img` in **raw (non-sparse)** form,
-6,952,017,920 bytes (physical == logical partition size; supersedes the
-sparse v1/v2 builds). GitHub caps assets at 2 GB, so it ships as four equal
+Current release **v1.4.0** — `gbOS_uke_v2.img` (**v1-final base + all
+hardware-sprint fixes**, device-verified booting: auto-rotate QS daemon,
+Task Manager/Diagnostics/Tips, Developer Options, upstream keyboard stack
+with STEP5 registration, quad-speaker audio). Sparse image,
+5,161,776,524 bytes. GitHub caps assets at 2 GB, so it ships as three
 parts. Assemble and verify:
 
 ```bash
-cat gbOS_uke_v2.img.part-aa gbOS_uke_v2.img.part-ab gbOS_uke_v2.img.part-ac gbOS_uke_v2.img.part-ad > gbOS_uke_v2.img
+cat gbOS_uke_v2.img.part-aa gbOS_uke_v2.img.part-ab gbOS_uke_v2.img.part-ac > gbOS_uke_v2.img
 sha256sum gbOS_uke_v2.img
-# expect: 8fd4244c52425770aacbd2865bef605fe6cd29b446ef9590fbffcbfd00890991
+# expect: 793eff4f71cba1d14aa046631b98b1283ace6482a1ff83dfb44953fe3e99fa94
 ```
 
 Previous v1.3.0 `gbOS_uke_v1.img` (sparse, 5,161,645,424 B,
@@ -74,7 +76,7 @@ All hashes: [`hashes/SHA256SUMS.txt`](hashes/SHA256SUMS.txt)
 
 1. Sideloader → **Uninstall** any existing DSU.
 2. Sideloader → **Install** `gbOS_uke_v2.img` — **System Image Size must be
-   exactly `6952017920`**; userdata 8 GB or 16 GB both work.
+   exactly `5161776524`**; userdata 8 GB or 16 GB both work.
 3. **Verify before Restart:** `gsi_tool status` AVB pubkey must read
    `cdbb77177f731920bbe0a0f94f84d9038ae0617d` and `lp_metadata` must exist.
    `[NONE]` = wrong form — stop.
