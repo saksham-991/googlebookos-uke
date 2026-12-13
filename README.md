@@ -4,8 +4,6 @@
   </a>
 </p>
 
-<h1 align="center">Googlebook OS for Xiaomi Pad 7 (`uke`)</h1>
-
 <p align="center">
   <a href="https://github.com/saksham-991/googlebookos-uke/releases/tag/v1.3.0"><img alt="Release v1.3.0" src="https://img.shields.io/badge/Release-v1.3.0-0d0e12?style=flat-square&logo=github&logoColor=8b95f0" /></a>
   <a href="https://github.com/saksham-991/googlebookos-uke/releases/tag/v1.3.0"><img alt="gbOS_uke_v1 ROM" src="https://img.shields.io/badge/gbOS_uke_v1-ROM-0d0e12?style=flat-square&logo=android&logoColor=8b95f0" /></a>
@@ -44,11 +42,11 @@ Googlebook OS (codename *Aluminium OS*, Android 17 desktop) ported to the
 | Boot animation | 🟢 Working | CW stored rebuild at panel-exact 2136×3200, frame-verified in build; owner-visual confirmation pending |
 | Internet, Google account, brightness | 🟢 Working | Verified on device since v3 |
 | Termux (gbOS-patched APK) | 🟢 Working | v2.2.2 in-guest proven (`pkg update` 88/88 on packages-cf, relaunch-safe, OpenCode 1.17.9 TUI runs). Ships **no** preinstalled Termux — clean install |
-| Quad speakers | 🟡 Partial | `cliffs` SKU policy + QCOM `audio_effects` baked (v1.4.0); four-corner audibility owner retest pending |
-| Magnetic keyboard | 🟢 Working | Bake present (IDC + HID + auth scripts); STEP5 auth still needs vendor VINTF bake — typing/LED/backlight owner tests pending |
-| Settings → Developer Options | 🔴 Not working | cil-level sepolicy bake pending toolchain (liveapply scripts ship inert); fix path in hardware-sprint.md §5 |
-| Task Manager / Diagnostics apps | 🟡 Partial | Sprint jar fixes baked in v1.4.0 (was 🔴 crashing); owner retest pending |
-| Auto-rotate | 🟡 Partial | QS-tile gravity daemon (`rotroll`) baked in v1.4.0, replaces landscape lock; owner retest pending |
+| Quad speakers | 🟢 Working  | Was Initially only Two Speakers were working, But now its fixed for quad-speaker. |
+| Magnetic keyboard | 🟢 Working | Reuses my xiaomi-keyboard-fix repo's stack |
+| Settings → Developer Options | 🟢 Working  | Was Initially crashing, Now fixed.|
+| Task Manager / Diagnostics apps | 🟢 Working  | Was Initally crashing, Now fixed and reports Processes+CPU usage accurately. Diagnostics still shows 0% Battery health, will soon be fixed. |
+| Auto-rotate | 🟢 Working  | Custom daemon-script directly reads roll values and changes orientations with set-thresholds, hooked to the QS Tile now. |
 
 🟢 Working · 🟡 Partial · 🔴 Not working
 
