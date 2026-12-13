@@ -89,6 +89,69 @@ Patched Termux (v0.118.0, package `com.termux`) for the DSU guest (HSUM
 user 10): dynamic-prefix preload interposer, relocated dpkg wrapper,
 single fast mirror (packages-cf.termux.org), `gbos-parallel` installs.
 
+If Termux Still gives issues after launching in pkg/apt stuff:-
+
+```
+#!/system/bin/sh
+# Complete GBOS Termux fix - pkg wrapper + opencode setup
+
+set -e
+PFX="${PREFIX:-/data/user/10/com.termux/files/usr}"
+BASE="${PFX%/files/usr}"
+UIDN="${BASE#/data/user/}"; UIDN="${UIDN%%/*}"
+
+echo "[1/6] Installing dpkg wrapper..."
+echo 'IyEvZGF0YS91c2VyLzEwL2NvbS50ZXJtdXgvZmlsZXMvdXNyL2Jpbi9iYXNoCnNldCAtZQoKUEZYPSIke1BSRUZJWDotL2RhdGEvdXNlci8xMC9jb20udGVybXV4L2ZpbGVzL3Vzcn0iCkJBU0U9IiR7UEZYJS9maWxlcy91c3J9IjsgQkFTRV9SRUw9IiR7QkFTRSMvfX0iClVJRE49IiR7QkFTRSMvZGF0YS91c2VyL30iOyBVSUROPSIke1VJRE4lJS8qfSIKUkVBTF9EUEtHPSIkUEZYL2Jpbi9kcGtnIgpEREVCPSIkUEZYL2Jpbi9kcGtnLWRlYiIKTE9HPSIke0hPTUU6LSRQRlgvLi4vaG9tZX0vZHBrZy13cmFwLmxvZyIKZXhwb3J0IFBBVEg9IiRQRlgvYmluOiRQQVRIIgoKbG9nKCkgeyBlY2hvICJbJChkYXRlICslVCldICQqIiA+PiAiJExPRyI7IH0KCmxvZyAiV1JBUFBFUiBJTlZPS0VEIFdJVEg6ICQqIgoKcmV3cml0ZV9kZWIoKSB7CiAgICBsb2NhbCBkZWI9IiQxIgogICAgbG9nICJQUk9DRVNTSU5HOiAkZGViIgogICAgCiAgICBsb2NhbCB0bXAKICAgIHRtcD0iJChta3RlbXAgLWQgIiRQRlgvdG1wL2RlYndyYXAuWFhYWFhYIikiIHx8IHsgbG9nICJNS1RFTVAgRkFJTEVEIjsgcmV0dXJuIDE7IH0KICAgIAogICAgZW52IC11IExEX1BSRUxPQUQgIiREREVCIiAtLWNvbnRyb2wgIiRkZWIiICIkdG1wL0RFQklBTiIgMj4+IiRMT0ciIHx8IHsKICAgICAgICBsb2cgIkNPTlRST0wgRVhUUkFDVCBGQUlMRUQgZm9yICRkZWIiCiAgICAgICAgcm0gLXJmICIkdG1wIgogICAgICAgIHJldHVybiAxCiAgICB9CiAgICAKICAgIGxvZyAiRVhUUkFDVElORyBEQVRBIHdpdGggZHBrZy1kZWIuLi4iCiAgICBpZiAhIGVudiAtdSBMRF9QUkVMT0FEICIkRERFQiIgLXggIiRkZWIiICIkdG1wIiAyPj4iJExPRyI7IHRoZW4KICAgICAgICBsb2cgIkRBVEEgRVhUUkFDVCBGQUlMRUQgZm9yICRkZWIiCiAgICAgICAgcm0gLXJmICIkdG1wIgogICAgICAgIHJldHVybiAxCiAgICBmaQogICAgCiAgICBpZiBbIC1kICIkdG1wL2RhdGEvZGF0YS9jb20udGVybXV4IiBdOyB0aGVuCiAgICAgICAgbG9nICJGT1VORCBORVNURUQgRElSLCBSRVdSSVRJTkc6ICRkZWIiCiAgICAgICAgbWtkaXIgLXAgIiR0bXAvZGF0YS91c2VyIgogICAgICAgIG12ICIkdG1wL2RhdGEvZGF0YSIgIiR0bXAvZGF0YS91c2VyLyRVSUROIgogICAgICAgIAogICAgICAgIGdyZXAgLXJJbCAiZGF0YS9kYXRhL2NvbVwudGVybXV4IiAiJHRtcCIgMj4vZGV2L251bGwgfCB3aGlsZSByZWFkIC1yIGY7IGRvCiAgICAgICAgICAgIGlmIFsgIiQoYmFzZW5hbWUgIiRmIikiID0gImNvbmZmaWxlcyIgXTsgdGhlbgogICAgICAgICAgICAgICAgc2VkIC1pIC1lICdzfC9kYXRhL2RhdGEvY29tXC50ZXJtdXh8L2RhdGEvdXNlci8xMC9jb20udGVybXV4fGcnIC1lICdzLywkLy9nJyAiJGYiCiAgICAgICAgICAgIGVsc2UKICAgICAgICAgICAgICAgIHNlZCAtaSAicyMvZGF0YS9kYXRhL2NvbVwudGVybXV4IyRCQVNFI2ciICIkZiIKICAgICAgICAgICAgZmkKICAgICAgICBkb25lCiAgICAgICAgCiAgICAgICAgY2htb2QgLVIgMDc1NSAiJHRtcC9ERUJJQU4iCiAgICAgICAgCiAgICAgICAgaWYgZW52IC11IExEX1BSRUxPQUQgIiREREVCIiAtWmd6aXAgLXoxIC0tYnVpbGQgIiR0bXAiICIkdG1wLmRlYiIgPj4iJExPRyIgMj4mMTsgdGhlbgogICAgICAgICAgICBtdiAtZiAiJHRtcC5kZWIiICIkZGViIgogICAgICAgICAgICBsb2cgIlNVQ0NFU1M6ICRkZWIiCiAgICAgICAgZWxzZQogICAgICAgICAgICBsb2cgIlJFQlVJTEQgRkFJTEVEIGZvciAkZGViIgogICAgICAgICAgICBybSAtcmYgIiR0bXAiICIkdG1wLmRlYiIKICAgICAgICAgICAgcmV0dXJuIDEKICAgICAgICBmaQogICAgZWxzZQogICAgICAgIGxvZyAiTk8gTkVTVEVEIERJUiBpbiAkZGViIgogICAgZmkKICAgIAogICAgcm0gLXJmICIkdG1wIgogICAgcmV0dXJuIDAKfQoKZm9yIGEgaW4gIiRAIjsgZG8KICAgIGNhc2UgIiRhIiBpbiAKICAgICAgICAqLmRlYikgCiAgICAgICAgICAgIGlmIFsgLWYgIiRhIiBdOyB0aGVuIAogICAgICAgICAgICAgICAgbG9nICJGb3VuZCBkZWIgZmlsZTogJGEiCiAgICAgICAgICAgICAgICByZXdyaXRlX2RlYiAiJGEiIHx8IGV4aXQgMQogICAgICAgICAgICBmaSAKICAgICAgICAgICAgOzsgCiAgICBlc2FjCiAgICBpZiBbIC1kICIkYSIgXTsgdGhlbgogICAgICAgIGZvciBmIGluICIkYSIvKi5kZWI7IGRvIAogICAgICAgICAgICBpZiBbIC1mICIkZiIgXTsgdGhlbgogICAgICAgICAgICAgICAgbG9nICJGb3VuZCBkZWIgaW4gZGlyOiAkZiIKICAgICAgICAgICAgICAgIHJld3JpdGVfZGViICIkZiIgfHwgZXhpdCAxCiAgICAgICAgICAgIGZpCiAgICAgICAgZG9uZQogICAgZmkKZG9uZQoKbG9nICJFWEVDVVRJTkcgUkVBTCBEUEtHOiAkUkVBTF9EUEtHICQqIgpleHBvcnQgTERfUFJFTE9BRD0iL2RhdGEvdXNlci8xMC9jb20udGVybXV4L2ZpbGVzL3Vzci9saWIvLmdib3MtcHJlbG9hZC1iYWNrdXAuc286L3N5c3RlbS9saWI2NC9saWJsem1hLnNvIgpleHBvcnQgRFBLR19BRE1JTkRJUj0iJFBGWC92YXIvbGliL2Rwa2ciCmV4ZWMgIiRSRUFMX0RQS0ciICIkQCIK' | base64 -d > "$PFX/bin/gbos-dpkg-wrap"
+chmod 755 "$PFX/bin/gbos-dpkg-wrap"
+
+echo "[2/6] Configuring apt..."
+mkdir -p "$PFX/etc/apt/apt.conf.d"
+printf 'Dir::Bin::dpkg "%s";\n' "$PFX/bin/gbos-dpkg-wrap" > "$PFX/etc/apt/apt.conf.d/99-gbos-dpkg-wrap"
+
+echo "[3/6] Updating packages..."
+pkg update -y
+pkg upgrade -y
+
+echo "[4/6] Installing glibc..."
+pkg install glibc-repo -y
+pkg install glibc-runner -y
+
+echo "[5/6] Creating glibc library symlinks..."
+cd "$PFX/glibc/lib"
+ln -sf libc.so.6 libc.so
+ln -sf libdl.so.2 libdl.so
+ln -sf libm.so.6 libm.so
+ln -sf libpthread.so.0 libpthread.so
+ln -sf librt.so.1 librt.so
+ln -sf libresolv.so.2 libresolv.so
+ln -sf libutil.so.1 libutil.so
+cd -
+
+echo "[6/6] Installing opencode..."
+curl -fsSL https://opencode.ai/v2/install | bash
+
+# Rename the binary
+mv "$HOME/.opencode/bin/opencode" "$HOME/.opencode/bin/opencode.bin"
+
+# Create wrapper
+cat > "$HOME/.opencode/bin/opencode" << 'WRAPPER'
+#!/data/user/10/com.termux/files/usr/bin/bash
+PFX="${PREFIX:-/data/user/10/com.termux/files/usr}"
+exec env -u LD_PRELOAD "$PFX/glibc/lib/ld-linux-aarch64.so.1" --library-path "$PFX/glibc/lib" "$HOME/.opencode/bin/opencode.bin" "$@"
+WRAPPER
+chmod 755 "$HOME/.opencode/bin/opencode"
+
+echo ""
+echo "=========================================="
+echo "Setup complete!"
+echo "=========================================="
+echo ""
+echo "Test pkg: pkg install fastfetch"
+echo "Test opencode: opencode --version"
+echo ""
+```
+This also installs opencode. 
+
 > [!WARNING]
 > New signer (cert SHA-256
 > `0504adbf70bcad6b2d91df1ddc46c30005cbf0f171aa93a33115e1fed1ad3fa6`), and
