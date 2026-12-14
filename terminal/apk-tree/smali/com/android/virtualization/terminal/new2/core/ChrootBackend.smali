@@ -1354,7 +1354,7 @@
 
     move-result-object v0
 
-    const-string v1, "ae3315cf33a92e5d566a13ff1d91a877ca779eb624a83056412ae446e7cf88d7"
+    const-string v1, "4acc63fbfdb82bdaae5c705b107db5e7250df6ffb7aaebf6b7e1d16021772e3a"
 
     invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
@@ -3040,6 +3040,73 @@
     invoke-static {v0, v1}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->suRun(Ljava/lang/String;I)Z
 
     move-result v0
+    invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->stageScript()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_stage_ok
+
+    const-string v0, "startStackRoot: stageScript failed (chroot-distro.sh not staged)"
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    const/4 v0, 0x0
+
+    return v0
+
+    :cond_stage_ok
+    invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->filesDir()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "/chroot-distro.sh"
+
+    invoke-static {v0, v1}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    new-instance v1, Ljava/io/File;
+
+    invoke-direct {v1, v0}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    const/4 v2, 0x1
+
+    const/4 v3, 0x0
+
+    invoke-virtual {v1, v2, v3}, Ljava/io/File;->setExecutable(ZZ)Z
+
+    move-result v2
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    const-string v3, "startStackRoot: staged chroot-distro.sh "
+
+    invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    const-string v3, " len="
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v1}, Ljava/io/File;->length()J
+
+    move-result-wide v3
+
+    invoke-virtual {v2, v3, v4}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v2}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
 
 
     invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->pickPort()I
@@ -3426,6 +3493,10 @@
     const/16 v1, 0x1e
 
     invoke-static {v0, v1}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->suRun(Ljava/lang/String;I)Z
+
+    move-result v1
+
+    invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->stageScript()Z
 
     move-result v1
 

@@ -13,10 +13,10 @@ only (`keys/TermuxPatch.jks` never enters CI or git).
 
 Migrated from the standalone repo `saksham-991/gbos-terminal-build`
 (owner rule: everything lives in `saksham-991/googlebookos-uke`).
-Source tree copied at `99408df` (`fix toybox unshare: drop GNU
---propagation…`), on top of `9110ecd` (ttyd-first decoupling), itself on
-top of `8b5c353`; re-copied/verified byte-identical immediately before
-dispatch. During the transition the old repo's release
+Source tree copied at `44cf721` (`startStackRoot: stage
+chroot-distro.sh…`), on top of `99408df` (toybox unshare fix), on top of
+`9110ecd` (ttyd-first decoupling), itself on top of `8b5c353`;
+re-copied/verified byte-identical immediately before dispatch. During the transition the old repo's release
 URLs stay readable cross-repo; the workflow pins below have been repinned
 to the `terminal-assets-v1` release in this repo (digests unchanged,
 verified identical via GitHub release-asset digests after upload).
