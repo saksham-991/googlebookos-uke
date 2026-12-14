@@ -126,7 +126,7 @@
 
     iput-object p1, v9, Lcom/android/virtualization/terminal/WaylandActivityKt$WaylandSurfaceContainer$1$1$1$1;->$context:Landroid/content/Context;
 
-    const-wide/16 v11, 0x0
+    const-wide/16 v11, 0x1
 
     iput-wide v11, v9, Lcom/android/virtualization/terminal/WaylandActivityKt$WaylandSurfaceContainer$1$1$1$1;->$activityId:J
 

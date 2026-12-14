@@ -1075,6 +1075,10 @@
     .locals 6
 
     invoke-virtual {p3}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    const/4 v5, 0x1
+
+    sput-boolean v5, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->displaySurfaceRequested:Z
+
 
     sget-object v0, Lcom/android/virtualization/terminal/Application;->allWaylandWindows:Ljava/util/concurrent/ConcurrentSkipListMap;
 
@@ -1111,6 +1115,14 @@
     sget-boolean v0, Lcom/android/virtualization/terminal/Application;->waylandBridgeAvailable:Z
 
     if-eqz v0, :cond_0
+
+    const/4 v4, 0x1
+
+    sput-boolean v4, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->displayFrameSeen:Z
+    const-string v5, "DISPLAY-FRAME: surface accepted"
+
+    invoke-static {v5}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
 
     invoke-direct {p0, p1, p2, p3}, Lcom/android/virtualization/terminal/Application;->waylandSurfaceCreated(JLandroid/view/Surface;)V
 

@@ -18,6 +18,9 @@
 .field public static procXwayland:Ljava/lang/Process;
 .field public static ttydPort:I
 .field public static fetchWatch:Z
+.field public static memMib:I
+.field public static displayFrameSeen:Z
+.field public static displaySurfaceRequested:Z
 .field public static progressFlow:Lkotlinx/coroutines/flow/MutableStateFlow;
 .field public static lastDigest:Ljava/lang/String;
 
@@ -1933,6 +1936,9 @@
     invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
 
 
+    invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->ensureMesa()V
+
+
     const-string v3, "cp /etc/hosts /data/local/tmp/chroovm/debian/etc/hosts 2>/dev/null; printf '3003 aid_inet\\n3004 aid_net_raw\\n1003 aid_graphics\\n1004 aid_input\\n1005 aid_audio\\n1006 aid_video\\n1007 aid_drm\\n' >> /data/local/tmp/chroovm/debian/etc/group; chroot /data/local/tmp/chroovm/debian /sbin/usermod -G 3003 -a root 2>/dev/null; chroot /data/local/tmp/chroovm/debian /bin/sh -c 'id _apt >/dev/null 2>&1 && /sbin/usermod -g 3003 -G 3003,3004 -a _apt 2>/dev/null'; touch /data/local/tmp/chroovm/debian/.gbos-installed; true"
 
     const/16 v1, 0x78
@@ -2657,6 +2663,305 @@
     return v0
 .end method
 
+
+.method public static westonSize()[I
+    .locals 8
+
+    :try_start_0
+    const/16 v0, 0x780
+
+    const/16 v1, 0x438
+
+    const/4 v2, 0x2
+
+    invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->prefs()Landroid/content/SharedPreferences;
+
+    move-result-object v3
+
+    if-eqz v3, :cond_metrics
+
+    const-string v4, "display_resolution"
+
+    const-string v5, "HALF"
+
+    invoke-interface {v3, v4, v5}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    if-eqz v3, :cond_metrics
+
+    const-string v4, "FULL"
+
+    invoke-virtual {v4, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-nez v4, :cond_full
+
+    goto :cond_tryq
+
+    :cond_full
+    const/4 v2, 0x1
+
+    goto :cond_metrics
+
+    :cond_tryq
+    const-string v4, "QUARTER"
+
+    invoke-virtual {v4, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_metrics
+
+    const/4 v2, 0x4
+
+    :cond_metrics
+    invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->ctx()Landroid/content/Context;
+
+    move-result-object v3
+
+    if-eqz v3, :cond_scale
+
+    invoke-virtual {v3}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v3
+
+    if-eqz v3, :cond_scale
+
+    invoke-virtual {v3}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+
+    move-result-object v3
+
+    if-eqz v3, :cond_scale
+
+    iget v0, v3, Landroid/util/DisplayMetrics;->widthPixels:I
+
+    iget v1, v3, Landroid/util/DisplayMetrics;->heightPixels:I
+
+    :cond_scale
+    div-int v0, v0, v2
+
+    div-int v1, v1, v2
+
+    const/16 v2, 0x140
+
+    if-ge v0, v2, :cond_wok
+
+    move v0, v2
+
+    :cond_wok
+    const/16 v2, 0xf0
+
+    if-ge v1, v2, :cond_hok
+
+    move v1, v2
+
+    :cond_hok
+    const/4 v3, 0x2
+
+    new-array v4, v3, [I
+
+    const/4 v3, 0x0
+
+    aput v0, v4, v3
+
+    const/4 v3, 0x1
+
+    aput v1, v4, v3
+
+    new-instance v5, Ljava/lang/StringBuilder;
+
+    const-string v6, "westonSize: "
+
+    invoke-direct {v5, v6}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v5, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v5
+
+    const-string v6, "x"
+
+    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v5
+
+    invoke-virtual {v5, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v5
+
+    const-string v6, " (display_resolution scaled)"
+
+    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v5
+
+    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {v5}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    return-object v4
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    move-exception v0
+
+    const/4 v2, 0x2
+
+    new-array v1, v2, [I
+
+    const/4 v2, 0x0
+
+    const/16 v0, 0x3c0
+
+    aput v0, v1, v2
+
+    const/4 v2, 0x1
+
+    const/16 v0, 0x21c
+
+    aput v0, v1, v2
+
+    return-object v1
+.end method
+
+.method public static memoryMib()I
+    .locals 6
+
+    :try_start_0
+    invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->prefs()Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_default
+
+    const-string v1, "memory_mib"
+
+    const/4 v2, -0x1
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
+
+    move-result v0
+
+    if-ltz v0, :cond_default
+
+    const/16 v1, 0x100
+
+    if-ge v0, v1, :cond_ret
+
+    move v0, v1
+
+    :cond_ret
+    return v0
+
+    :cond_default
+    const/16 v0, 0x800
+
+    invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->ctx()Landroid/content/Context;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_ret2
+
+    const-string v2, "activity"
+
+    invoke-virtual {v1, v2}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Landroid/app/ActivityManager;
+
+    if-eqz v1, :cond_ret2
+
+    new-instance v4, Landroid/app/ActivityManager$MemoryInfo;
+
+    invoke-direct {v4}, Landroid/app/ActivityManager$MemoryInfo;-><init>()V
+
+    invoke-virtual {v1, v4}, Landroid/app/ActivityManager;->getMemoryInfo(Landroid/app/ActivityManager$MemoryInfo;)V
+
+    iget-wide v2, v4, Landroid/app/ActivityManager$MemoryInfo;->totalMem:J
+
+    const-wide/32 v4, 0x100000
+
+    div-long/2addr v2, v4
+
+    long-to-int v0, v2
+
+    const/16 v1, 0x1000
+
+    if-le v0, v1, :cond_rc1
+
+    move v0, v1
+
+    :cond_rc1
+    const/16 v1, 0x400
+
+    if-ge v0, v1, :cond_ret2
+
+    move v0, v1
+
+    :cond_ret2
+    return v0
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    move-exception v0
+
+    const/16 v0, 0x800
+
+    return v0
+.end method
+
+
+.method public static ensureMesa()V
+    .locals 3
+
+    :try_start_0
+    const-string v0, "ensureMesa: check/provision pinned mesa-freedreno (7258d559...)"
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    const-string v0, "M=/data/local/tmp/chroovm/debian/opt/mesa-freedreno/share/vulkan/icd.d/freedreno_icd.aarch64.json; if [ -f $M ]; then echo mesa-present; else mkdir -p /data/local/tmp/chroovm/.staging && cd /data/local/tmp/chroovm/.staging && rm -f mesa.zip && (curl -fSL -o mesa.zip https://github.com/saksham-991/googlebookos-uke/releases/download/terminal-assets-v1/mesa-freedreno-27.0.0-devel-20261025-aarch64.zip 2>/dev/null || wget -O mesa.zip https://github.com/saksham-991/googlebookos-uke/releases/download/terminal-assets-v1/mesa-freedreno-27.0.0-devel-20261025-aarch64.zip) && echo '7258d559c72b1127542c4fe5ee2a216b214f6e35c3fdeef044e1f2f2c54004dc  mesa.zip' | sha256sum -c - && unzip -o mesa.zip -d /data/local/tmp/chroovm/debian && chroot /data/local/tmp/chroovm/debian /sbin/ldconfig 2>/dev/null && echo mesa-provisioned-ok; echo mesa_rc=$?; fi"
+
+    const/16 v1, 0x258
+
+    invoke-static {v0, v1}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->suRun(Ljava/lang/String;I)Z
+
+    move-result v0
+
+    if-nez v0, :cond_mesa_ok
+
+    const-string v0, "ensureMesa: provisioning failed (guest GL/Vulkan fallback unchanged)"
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    return-void
+
+    :cond_mesa_ok
+    const-string v0, "ensureMesa: mesa present/provisioned"
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    return-void
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    move-exception v0
+
+    invoke-virtual {v0}, Ljava/lang/Throwable;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    return-void
+.end method
+
 .method public static publishRunning()V
     .locals 6
 
@@ -2696,6 +3001,27 @@
     move-result-object v0
 
     invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+
+    const-string v0, "publishRunning: registering WaylandActivity id=1 on main thread"
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+
+    move-result-object v0
+
+    new-instance v1, Landroid/os/Handler;
+
+    invoke-direct {v1, v0}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
+
+    new-instance v0, Lcom/android/virtualization/terminal/new2/core/ChrootBackend$RegisterDisplay;
+
+    invoke-direct {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend$RegisterDisplay;-><init>()V
+
+    invoke-virtual {v1, v0}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
+
+    move-result v0
 
 
     return-void
@@ -3104,19 +3430,73 @@
     .locals 7
 
     :try_start_0
-    const-string v0, "C=/data/local/tmp/chroovm/debian; D=/data/local/tmp/gbos-weston-diag.log; F=/data/data/com.gbOS.terminal/files; echo === $(date) === >> $D; mkdir -p $C/tmp/gbos-run; chmod 700 $C/tmp/gbos-run; chown 0:0 $C/tmp/gbos-run; ls -la $C/run $C/tmp/gbos-run >> $D 2>&1; stat $C/run/wayland-0 >> $D 2>&1; stat $F/wayland-0 >> $D 2>&1; mount | grep chroovm >> $D 2>&1; readlink -f $C/run >> $D 2>&1; ls -la $C/run >> $D 2>&1; stat -c '%d:%i %n' $C/run $F >> $D 2>&1; mountpoint -q $C/tmp/gbos-run && umount $C/tmp/gbos-run; rm -rf $C/tmp/gbos-run; mkdir -p $C/tmp/gbos-run; chmod 700 $C/tmp/gbos-run; chown 0:0 $C/tmp/gbos-run; mount --bind $F $C/tmp/gbos-run >> $D 2>&1; echo dirbind_rc=$? >> $D; ls -la $C/tmp/gbos-run >> $D 2>&1; ls -la $F >> $D 2>&1; nohup chroot /data/local/tmp/chroovm/debian /usr/bin/env HOME=/root XDG_RUNTIME_DIR=/tmp/gbos-run WAYLAND_DISPLAY=wayland-0 XKB_CONFIG_ROOT=/usr/share/X11/xkb GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0 /usr/bin/weston --backend=wayland --renderer=pixman --xwayland --socket=wayland-1 --continue-without-input > "
+    const/4 v4, 0x0
+
+    sput-boolean v4, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->displayFrameSeen:Z
+    const/4 v4, 0x0
+
+    sput-boolean v4, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->displaySurfaceRequested:Z
+
+
+    invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->westonSize()[I
+
+    move-result-object v4
+
+    const/4 v6, 0x0
+
+    aget v5, v4, v6
+
+    const/4 v2, 0x1
+
+    aget v6, v4, v2
+
+    const-string v0, "C=/data/local/tmp/chroovm/debian; D=/data/local/tmp/gbos-weston-diag.log; F=/data/data/com.gbOS.terminal/files; echo === $(date) === >> $D; mkdir -p $C/tmp/gbos-run; chmod 700 $C/tmp/gbos-run; chown 0:0 $C/tmp/gbos-run; ls -la $C/run $C/tmp/gbos-run >> $D 2>&1; stat $C/run/wayland-0 >> $D 2>&1; stat $F/wayland-0 >> $D 2>&1; mount | grep chroovm >> $D 2>&1; readlink -f $C/run >> $D 2>&1; ls -la $C/run >> $D 2>&1; stat -c '%d:%i %n' $C/run $F >> $D 2>&1; umount $C/tmp/gbos-run 2>/dev/null; umount -l $C/tmp/gbos-run 2>/dev/null; if mountpoint -q $C/tmp/gbos-run; then echo WARN-still-mounted-skip-rm >> $D; else rm -rf $C/tmp/gbos-run; fi; mkdir -p $C/tmp/gbos-run; chmod 700 $C/tmp/gbos-run; chown 0:0 $C/tmp/gbos-run; mount --bind $F $C/tmp/gbos-run >> $D 2>&1; echo dirbind_rc=$? >> $D; ls -la $C/tmp/gbos-run >> $D 2>&1; ls -la $F >> $D 2>&1; nohup chroot /data/local/tmp/chroovm/debian /usr/bin/env HOME=/root XDG_RUNTIME_DIR=/tmp/gbos-run WAYLAND_DISPLAY=wayland-0 XKB_CONFIG_ROOT=/usr/share/X11/xkb GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0 /usr/bin/weston --backend=wayland --renderer=pixman"
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    const-string v0, " --width="
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, v5}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    const-string v0, " --height="
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    const-string v0, " --xwayland --socket=wayland-1 --continue-without-input > "
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
 
     invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->filesDir()Ljava/lang/String;
 
-    move-result-object v1
+    move-result-object v0
 
     const-string v2, "/weston.log 2>&1 &"
 
-    invoke-static {v1, v2}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v0, v2}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
-    move-result-object v1
+    move-result-object v0
 
-    invoke-static {v0, v1}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v1, v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
 
@@ -3140,7 +3520,7 @@
 
     invoke-direct {v1, v0}, Ljava/io/File;-><init>(Ljava/lang/String;)V
 
-    const/16 v0, 0xb4
+    const/16 v0, 0x3c
 
     invoke-static {v1, v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->waitFile(Ljava/io/File;I)Z
 
@@ -3239,8 +3619,52 @@
     return-void
 
     :goto_2
+    const-string v0, "nohup chroot /data/local/tmp/chroovm/debian /usr/bin/env HOME=/root PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin DISPLAY=:0 XDG_RUNTIME_DIR=/tmp/gbos-run WAYLAND_DISPLAY=wayland-0 XKB_CONFIG_ROOT=/usr/share/X11/xkb GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0 /usr/bin/dbus-run-session /usr/bin/xfce4-session > "
+
+    invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->filesDir()Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v2, "/xfce.log 2>&1 &"
+
+    invoke-static {v1, v2}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v0, v1}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->suSpawn(Ljava/lang/String;)Ljava/lang/Process;
+
+    move-result-object v0
+
     const-string v0, "DISPLAY-UP"
     invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+    const-wide/32 v2, 0x2710
+
+    invoke-static {v2, v3}, Ljava/lang/Thread;->sleep(J)V
+
+    sget-boolean v0, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->displayFrameSeen:Z
+
+    if-nez v0, :cond_frame_ok
+
+    sget-boolean v0, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->displaySurfaceRequested:Z
+
+    if-eqz v0, :cond_frame_idle
+
+    const-string v0, "DISPLAY-FAIL: surface requested but no frame 10s after DISPLAY-UP (activityId registration?)"
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    goto :cond_frame_ok
+
+    :cond_frame_idle
+    const-string v0, "DISPLAY-IDLE: stack up, no surface requested yet (toggle not pressed)"
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    :cond_frame_ok
     return-void
     :try_end_0
     .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
@@ -3357,6 +3781,50 @@
 
 
 
+    invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->ensureMesa()V
+
+    invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->memoryMib()I
+
+    move-result v0
+
+    sput v0, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->memMib:I
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    const-string v3, "B=$(( "
+
+    invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    const-string v3, " * 1048576 )); mkdir -p /sys/fs/cgroup/gbos-term 2>/dev/null; if [ -f /sys/fs/cgroup/gbos-term/memory.max ]; then echo $B > /sys/fs/cgroup/gbos-term/memory.max && echo gbos-memcap_set bytes=$B || echo gbos-memcap_write_failed; else echo gbos-memcap_unavailable; fi"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v2}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->suOut(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_mempre_done
+
+    const-string v1, "startStackRoot: memcap pre: "
+
+    invoke-static {v1, v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    :cond_mempre_done
+
     invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->pickPort()I
 
     move-result v0
@@ -3365,11 +3833,13 @@
 
     new-instance v2, Ljava/lang/StringBuilder;
 
-    # DONOTTOUCHTHIS: non-recursive RW bind of host / inside this private mount ns only.
-    # RW BY OWNER DESIGN for in-chroot host maintenance (guest /DONOTTOUCHTHIS = host /).
-    # Namespace-local + make-rprivate: mounts never leak to host; dies with ttyd ns.
-    # Never --rbind (self-nesting); failures log to ttyd.log and ttyd still execs.
-    const-string v3, "CHROOT_DISTRO_PATH=/data/local/tmp/chroovm unshare -m /system/bin/sh -c 'mount --make-rprivate / || mount -o remount,private /; echo make_private_rc=$?; T=/data/local/tmp/chroovm/debian/DONOTTOUCHTHIS; mkdir -p $T; chmod 755 $T; mount --bind / $T; echo DONOTTOUCHTHIS_bind_rc=$?; mount --make-rprivate $T; echo DONOTTOUCHTHIS_priv_rc=$?; ls $T; exec /system/bin/sh "
+    # DONOTTOUCHTHIS: RW bind of host / inside this private mount ns only.
+    # RW BY OWNER DESIGN for in-chroot host maintenance. --rbind (not plain --bind)
+    # so submounts like /storage stay visible (/sdcard symlink resolves inside);
+    # --make-rprivate right after prevents propagation leaks to host. The rbind
+    # snapshot includes a copy of the rootfs path itself (no loop-bind created).
+    # Mount lives/dies with the ttyd namespace; failures log to ttyd.log, ttyd still execs.
+    const-string v3, "CHROOT_DISTRO_PATH=/data/local/tmp/chroovm unshare -m /system/bin/sh -c 'mount --make-rprivate / || mount -o remount,private /; echo make_private_rc=$?; T=/data/local/tmp/chroovm/debian/DONOTTOUCHTHIS; mkdir -p $T; chmod 755 $T; mount --rbind / $T; echo DONOTTOUCHTHIS_rbind_rc=$?; mount --make-rprivate $T 2>/dev/null || mount -o remount,private $T; echo DONOTTOUCHTHIS_priv_rc=$?; mount --make-rprivate $T/storage 2>/dev/null || mount -o remount,private $T/storage 2>/dev/null; echo DONOTTOUCHTHIS_storage_priv_rc=$?; ls $T; ls $T/storage/emulated/0 2>&1 | head -5; readlink -f $T/sdcard; R=/data/local/tmp/chroovm/debian/etc/resolv.conf; if [ -f /etc/resolv.conf ]; then cp /etc/resolv.conf $R; echo dns_src=host_rc=$?; else { echo nameserver 8.8.8.8; echo nameserver 1.1.1.1; } > $R; echo dns_src=fallback_written; fi; echo resolv.conf_written:; head -3 $R; S=$(readlink -f /sdcard); D=/data/local/tmp/chroovm/debian/sdcard; if [ -L $D ] || [ ! -d $D ]; then rm -rf $D; mkdir -p $D; fi; mount --bind $S $D; echo sdcard_bind_rc=$? src=$S; mount --make-rprivate $D 2>/dev/null || mount -o remount,private $D 2>/dev/null; echo sdcard_priv_rc=$?; ls $D; B=/data/local/tmp/chroovm/debian/usr/local/bin/gbos-devbind.sh; mkdir -p /data/local/tmp/chroovm/debian/usr/local/bin; { echo touch /dev/kgsl-3d0; echo mount --bind /DONOTTOUCHTHIS/dev/kgsl-3d0 /dev/kgsl-3d0; echo ls -lZ /dev/kgsl-3d0; echo mkdir -p /dev/dri; echo mount --bind /DONOTTOUCHTHIS/dev/dri /dev/dri; echo ls -lZ /dev/dri; } > $B; chmod 755 $B; echo devbind_written; P=/data/local/tmp/chroovm/debian/etc/profile.d/gbos-mesa.sh; mkdir -p /data/local/tmp/chroovm/debian/etc/profile.d; if [ -f /data/local/tmp/chroovm/debian/opt/mesa-freedreno/share/vulkan/icd.d/freedreno_icd.aarch64.json ]; then { echo export VK_ICD_FILENAMES=/opt/mesa-freedreno/share/vulkan/icd.d/freedreno_icd.aarch64.json; echo export LD_LIBRARY_PATH=/opt/mesa-freedreno/lib/aarch64-linux-gnu; echo export LIBGL_DRIVERS_PATH=/opt/mesa-freedreno/lib/aarch64-linux-gnu/dri; echo export MESA_LOADER_DRIVER_OVERRIDE=kgsl; } > $P; echo mesa-env-written; else echo mesa-absent-no-env; fi; exec /system/bin/sh "
 
     invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
@@ -3377,7 +3847,7 @@
 
     move-result-object v3
 
-    const-string v4, "/chroot-distro.sh command debian \"export DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/tmp/gbos-run XKB_CONFIG_ROOT=/usr/share/X11/xkb GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/freedreno_icd.json; exec ttyd -i 0.0.0.0 -p "
+    const-string v4, "/chroot-distro.sh command debian \"export DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/tmp/gbos-run XKB_CONFIG_ROOT=/usr/share/X11/xkb GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/freedreno_icd.json; ulimit -v "
 
     invoke-static {v3, v4}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
@@ -3386,6 +3856,22 @@
     invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v2
+    sget v4, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->memMib:I
+
+    const/16 v1, 0x400
+
+    mul-int v4, v4, v1
+
+    invoke-virtual {v2, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    const-string v3, "; [ -f /usr/local/bin/gbos-devbind.sh ] && . /usr/local/bin/gbos-devbind.sh; exec ttyd -i 0.0.0.0 -p "
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
 
     invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
@@ -3448,6 +3934,24 @@
     invoke-direct {v3, v2}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
 
     invoke-virtual {v3}, Ljava/lang/Thread;->start()V
+    const-string v0, "for p in $(pidof ttyd); do echo $p > /sys/fs/cgroup/gbos-term/cgroup.procs 2>/dev/null; done; cat /sys/fs/cgroup/gbos-term/memory.max 2>/dev/null; echo gbos-memplace_done"
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->suOut(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_mplace_done
+
+    const-string v1, "startStackRoot: memcap place: "
+
+    invoke-static {v1, v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    :cond_mplace_done
+
 
     const/4 v0, 0x1
 
