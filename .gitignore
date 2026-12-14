@@ -1,7 +1,9 @@
 # Build inputs/outputs — never commit Google/Xiaomi images or signatures
-work/
-dist/
-downloads/
+# Directory patterns anchored to repo root: unanchored `work/` swallowed
+# terminal/apk-tree/smali/androidx/work/ (248 smali files) during migration.
+/work/
+/dist/
+/downloads/
 *.img
 *.img.gz
 *.zip
@@ -12,7 +14,7 @@ downloads/
 __pycache__/
 *.pyc
 # Signing keys stay local, forever
-keys/
+/keys/
 *.pem
 *.pk8
 *.x509

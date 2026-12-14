@@ -1,0 +1,296 @@
+.class public final Landroidx/versionedparcelable/VersionedParcelParcel;
+.super Landroidx/versionedparcelable/VersionedParcel;
+.source "go/retraceme 9045327726b62b60d5f72381e5fdd28a21ca49a61ec65d574b76bf3221a099f7"
+
+
+# instance fields
+.field public mCurrentField:I
+
+.field public final mEnd:I
+
+.field public mFieldId:I
+
+.field public mNextRead:I
+
+.field public final mOffset:I
+
+.field public final mParcel:Landroid/os/Parcel;
+
+.field public final mPositionLookup:Landroid/util/SparseIntArray;
+
+.field public final mPrefix:Ljava/lang/String;
+
+
+# direct methods
+.method public constructor <init>(Landroid/os/Parcel;)V
+    .locals 8
+
+    invoke-virtual {p1}, Landroid/os/Parcel;->dataPosition()I
+
+    move-result v2
+
+    invoke-virtual {p1}, Landroid/os/Parcel;->dataSize()I
+
+    move-result v3
+
+    new-instance v5, Landroidx/collection/SimpleArrayMap;
+
+    const/4 v0, 0x0
+
+    invoke-direct {v5, v0}, Landroidx/collection/SimpleArrayMap;-><init>(I)V
+
+    new-instance v6, Landroidx/collection/SimpleArrayMap;
+
+    invoke-direct {v6, v0}, Landroidx/collection/SimpleArrayMap;-><init>(I)V
+
+    new-instance v7, Landroidx/collection/SimpleArrayMap;
+
+    invoke-direct {v7, v0}, Landroidx/collection/SimpleArrayMap;-><init>(I)V
+
+    const-string v4, ""
+
+    move-object v0, p0
+
+    move-object v1, p1
+
+    invoke-direct/range {v0 .. v7}, Landroidx/versionedparcelable/VersionedParcelParcel;-><init>(Landroid/os/Parcel;IILjava/lang/String;Landroidx/collection/SimpleArrayMap;Landroidx/collection/SimpleArrayMap;Landroidx/collection/SimpleArrayMap;)V
+
+    return-void
+.end method
+
+.method public constructor <init>(Landroid/os/Parcel;IILjava/lang/String;Landroidx/collection/SimpleArrayMap;Landroidx/collection/SimpleArrayMap;Landroidx/collection/SimpleArrayMap;)V
+    .locals 0
+
+    .line 32
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    .line 33
+    iput-object p5, p0, Landroidx/versionedparcelable/VersionedParcel;->mReadCache:Landroidx/collection/SimpleArrayMap;
+
+    .line 34
+    iput-object p6, p0, Landroidx/versionedparcelable/VersionedParcel;->mWriteCache:Landroidx/collection/SimpleArrayMap;
+
+    .line 35
+    iput-object p7, p0, Landroidx/versionedparcelable/VersionedParcel;->mParcelizerCache:Landroidx/collection/SimpleArrayMap;
+
+    .line 36
+    new-instance p5, Landroid/util/SparseIntArray;
+
+    invoke-direct {p5}, Landroid/util/SparseIntArray;-><init>()V
+
+    iput-object p5, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mPositionLookup:Landroid/util/SparseIntArray;
+
+    const/4 p5, -0x1
+
+    .line 37
+    iput p5, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mCurrentField:I
+
+    .line 38
+    iput p5, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mFieldId:I
+
+    .line 39
+    iput-object p1, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mParcel:Landroid/os/Parcel;
+
+    .line 40
+    iput p2, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mOffset:I
+
+    .line 41
+    iput p3, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mEnd:I
+
+    .line 42
+    iput p2, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mNextRead:I
+
+    .line 43
+    iput-object p4, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mPrefix:Ljava/lang/String;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final closeField()V
+    .locals 4
+
+    iget v0, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mCurrentField:I
+
+    if-ltz v0, :cond_0
+
+    iget-object v1, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mPositionLookup:Landroid/util/SparseIntArray;
+
+    invoke-virtual {v1, v0}, Landroid/util/SparseIntArray;->get(I)I
+
+    move-result v0
+
+    iget-object v1, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mParcel:Landroid/os/Parcel;
+
+    invoke-virtual {v1}, Landroid/os/Parcel;->dataPosition()I
+
+    move-result v1
+
+    sub-int v2, v1, v0
+
+    iget-object v3, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mParcel:Landroid/os/Parcel;
+
+    invoke-virtual {v3, v0}, Landroid/os/Parcel;->setDataPosition(I)V
+
+    iget-object v0, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mParcel:Landroid/os/Parcel;
+
+    invoke-virtual {v0, v2}, Landroid/os/Parcel;->writeInt(I)V
+
+    iget-object p0, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mParcel:Landroid/os/Parcel;
+
+    invoke-virtual {p0, v1}, Landroid/os/Parcel;->setDataPosition(I)V
+
+    :cond_0
+    return-void
+.end method
+
+.method public final createSubParcel()Landroidx/versionedparcelable/VersionedParcelParcel;
+    .locals 8
+
+    new-instance v0, Landroidx/versionedparcelable/VersionedParcelParcel;
+
+    iget-object v1, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mParcel:Landroid/os/Parcel;
+
+    invoke-virtual {v1}, Landroid/os/Parcel;->dataPosition()I
+
+    move-result v2
+
+    iget v3, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mNextRead:I
+
+    iget v4, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mOffset:I
+
+    if-ne v3, v4, :cond_0
+
+    iget v3, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mEnd:I
+
+    :cond_0
+    new-instance v4, Ljava/lang/StringBuilder;
+
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+
+    iget-object v5, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mPrefix:Ljava/lang/String;
+
+    const-string v6, "  "
+
+    invoke-static {v4, v5, v6}, Landroid/system/virtualizationcommon/Atom$$ExternalSyntheticOutline0;->m(Ljava/lang/StringBuilder;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    iget-object v5, p0, Landroidx/versionedparcelable/VersionedParcel;->mReadCache:Landroidx/collection/SimpleArrayMap;
+
+    iget-object v6, p0, Landroidx/versionedparcelable/VersionedParcel;->mWriteCache:Landroidx/collection/SimpleArrayMap;
+
+    iget-object v7, p0, Landroidx/versionedparcelable/VersionedParcel;->mParcelizerCache:Landroidx/collection/SimpleArrayMap;
+
+    invoke-direct/range {v0 .. v7}, Landroidx/versionedparcelable/VersionedParcelParcel;-><init>(Landroid/os/Parcel;IILjava/lang/String;Landroidx/collection/SimpleArrayMap;Landroidx/collection/SimpleArrayMap;Landroidx/collection/SimpleArrayMap;)V
+
+    return-object v0
+.end method
+
+.method public final readField(I)Z
+    .locals 3
+
+    :goto_0
+    iget v0, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mNextRead:I
+
+    iget v1, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mFieldId:I
+
+    iget v2, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mEnd:I
+
+    if-ge v0, v2, :cond_2
+
+    if-ne v1, p1, :cond_0
+
+    goto :goto_1
+
+    :cond_0
+    invoke-static {v1}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {p1}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->compareTo(Ljava/lang/String;)I
+
+    move-result v0
+
+    if-lez v0, :cond_1
+
+    goto :goto_2
+
+    :cond_1
+    iget-object v0, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mParcel:Landroid/os/Parcel;
+
+    iget v1, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mNextRead:I
+
+    invoke-virtual {v0, v1}, Landroid/os/Parcel;->setDataPosition(I)V
+
+    iget-object v0, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mParcel:Landroid/os/Parcel;
+
+    invoke-virtual {v0}, Landroid/os/Parcel;->readInt()I
+
+    move-result v0
+
+    iget-object v1, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mParcel:Landroid/os/Parcel;
+
+    invoke-virtual {v1}, Landroid/os/Parcel;->readInt()I
+
+    move-result v1
+
+    iput v1, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mFieldId:I
+
+    iget v1, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mNextRead:I
+
+    add-int/2addr v1, v0
+
+    iput v1, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mNextRead:I
+
+    goto :goto_0
+
+    :cond_2
+    if-ne v1, p1, :cond_3
+
+    :goto_1
+    const/4 p0, 0x1
+
+    return p0
+
+    :cond_3
+    :goto_2
+    const/4 p0, 0x0
+
+    return p0
+.end method
+
+.method public final setOutputField(I)V
+    .locals 2
+
+    invoke-virtual {p0}, Landroidx/versionedparcelable/VersionedParcelParcel;->closeField()V
+
+    iput p1, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mCurrentField:I
+
+    iget-object v0, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mPositionLookup:Landroid/util/SparseIntArray;
+
+    iget-object v1, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mParcel:Landroid/os/Parcel;
+
+    invoke-virtual {v1}, Landroid/os/Parcel;->dataPosition()I
+
+    move-result v1
+
+    invoke-virtual {v0, p1, v1}, Landroid/util/SparseIntArray;->put(II)V
+
+    const/4 v0, 0x0
+
+    iget-object v1, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mParcel:Landroid/os/Parcel;
+
+    invoke-virtual {v1, v0}, Landroid/os/Parcel;->writeInt(I)V
+
+    iget-object p0, p0, Landroidx/versionedparcelable/VersionedParcelParcel;->mParcel:Landroid/os/Parcel;
+
+    invoke-virtual {p0, p1}, Landroid/os/Parcel;->writeInt(I)V
+
+    return-void
+.end method

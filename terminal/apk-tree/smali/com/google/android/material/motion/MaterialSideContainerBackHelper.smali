@@ -1,0 +1,3 @@
+.class public abstract Lcom/google/android/material/motion/MaterialSideContainerBackHelper;
+.super Lcom/google/android/material/motion/MaterialBackAnimationHelper;
+.source "go/retraceme 9045327726b62b60d5f72381e5fdd28a21ca49a61ec65d574b76bf3221a099f7"

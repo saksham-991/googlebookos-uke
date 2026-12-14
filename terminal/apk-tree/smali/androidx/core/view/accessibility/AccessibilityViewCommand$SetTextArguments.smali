@@ -1,0 +1,3 @@
+.class public abstract Landroidx/core/view/accessibility/AccessibilityViewCommand$SetTextArguments;
+.super Landroidx/core/view/accessibility/AccessibilityViewCommand$CommandArguments;
+.source "go/retraceme 9045327726b62b60d5f72381e5fdd28a21ca49a61ec65d574b76bf3221a099f7"

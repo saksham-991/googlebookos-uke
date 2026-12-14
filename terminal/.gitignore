@@ -1,0 +1,6 @@
+apk-tree/build/
+apk-tree/assets/rootfs-arm64.tar.gz
+apk-tree/assets/rootfs-amd64.tar.gz
+apk-tree/lib/arm64-v8a/libproot.so
+apk-tree/lib/x86_64*/libproot.so
+apk-tree/lib/arm64-v8a/libprootloader.so

@@ -1,0 +1,23 @@
+.class public abstract Landroidx/lifecycle/LifecycleDispatcher;
+.super Ljava/lang/Object;
+.source "go/retraceme 9045327726b62b60d5f72381e5fdd28a21ca49a61ec65d574b76bf3221a099f7"
+
+
+# static fields
+.field public static final initialized:Ljava/util/concurrent/atomic/AtomicBoolean;
+
+
+# direct methods
+.method static constructor <clinit>()V
+    .locals 2
+
+    new-instance v0, Ljava/util/concurrent/atomic/AtomicBoolean;
+
+    const/4 v1, 0x0
+
+    invoke-direct {v0, v1}, Ljava/util/concurrent/atomic/AtomicBoolean;-><init>(Z)V
+
+    sput-object v0, Landroidx/lifecycle/LifecycleDispatcher;->initialized:Ljava/util/concurrent/atomic/AtomicBoolean;
+
+    return-void
+.end method

@@ -1,0 +1,157 @@
+name: build-proot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: terminal
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git make wget unzip python3 file meson ninja-build pkg-config
+          sudo apt-get remove -y swig 2>/dev/null || true
+          if command -v swig >/dev/null; then echo 'FAIL: swig still present after removal'; exit 1; fi
+          echo STARTED $(date -u +%FT%TZ)
+
+      - name: Download Android NDK r29
+        run: |
+          wget -q https://dl.google.com/android/repository/android-ndk-r29-linux.zip -O ndk.zip
+          SHA1=$(sha1sum ndk.zip | awk '{print $1}'); echo "ndk zip sha1=$SHA1"; test "$SHA1" = "87e2bb7e9be5d6a1c6cdf5ec40dd4e0c6d07c30b"
+          unzip -q ndk.zip
+          echo "NDK=$PWD/android-ndk-r29" >> $GITHUB_ENV
+
+      - name: Clone proot v5.4.0 (record commit)
+        run: |
+          set -o pipefail
+          git clone --branch v5.4.0 --recurse-submodules --depth 100 https://github.com/proot-me/proot.git proot-src
+          (cd proot-src && git submodule status) | tee submodule-commits.txt
+          test -s submodule-commits.txt
+          cd proot-src && HEAD=$(git rev-parse HEAD) && echo "proot commit=$HEAD" | tee ../proot-commit.txt && test "$HEAD" = "bd5a5f63d72f8210d8cee76195eb9f0749e5bd70"
+
+      - name: Build talloc static (manual cross-compile, waf only for config.h)
+        run: |
+          wget -q https://www.samba.org/ftp/talloc/talloc-2.4.4.tar.gz && sha256sum talloc-2.4.4.tar.gz | tee talloc-sha.txt && echo "55e47994018c13743485544e7206780ffbb3c8495e704a99636503e6e77abf59  talloc-2.4.4.tar.gz" | sha256sum -c -
+          tar xzf talloc-2.4.4.tar.gz
+          cd talloc-2.4.4 && CC=gcc ./configure --prefix=/usr > ../waf-configure.log 2>&1; tail -n5 ../waf-configure.log
+          CFG=$(find . -name config.h | head -n1); echo "config.h=$CFG"; test -s "$CFG"; cp "$CFG" ../config-host.h; wc -l ../config-host.h
+          cd ..
+          TC=$NDK/toolchains/llvm/prebuilt/linux-x86_64
+          for ABI in arm64 x86_64; do
+            if [ "$ABI" = arm64 ]; then TRIPLE=aarch64-linux-android35; else TRIPLE=x86_64-linux-android35; fi
+            mkdir -p stage-$ABI/lib/pkgconfig stage-$ABI/include
+            cp config-host.h stage-$ABI/include/config.h
+            sed -i -E '/^#define HAVE_CRYPT(_H|_R|_RN)?[[:space:]]/d' stage-$ABI/include/config.h
+            sed -i -E '/^#define HAVE_(SHADOW_H|SYS_SYSCTL_H)[[:space:]]/d' stage-$ABI/include/config.h
+            sed -i -E '/^#define HAVE_PROGRAM_INVOCATION_SHORT_NAME[[:space:]]/d' stage-$ABI/include/config.h
+            if grep -E "^#define HAVE_(SHADOW|CRYPT|SYS_SYSCTL|PROGRAM_INVOCATION)" stage-$ABI/include/config.h; then echo 'FAIL: bionic-missing header define remains'; exit 1; fi
+            sed -i -E '/^#define (uint_t|uid_t|gid_t|off_t|dev_t|ino_t|mode_t|pid_t|size_t|ssize_t|uint8_t|uint16_t|uint32_t|uint64_t|int8_t|int16_t|int32_t|int64_t|u_char|u_short|u_int|u_long|caddr_t)[[:space:]]/d' stage-$ABI/include/config.h
+            cp talloc-2.4.4/talloc.h stage-$ABI/include/
+            cp talloc-2.4.4/lib/replace/replace.h stage-$ABI/include/ 2>/dev/null || true
+            cp -r talloc-2.4.4/lib/replace stage-$ABI/include/replace_inc 2>/dev/null || true
+            $TC/bin/$TRIPLE-clang -O2 -DHAVE_CONFIG_H -D__STDC_WANT_LIB_EXT1__=1 -I stage-$ABI/include -I talloc-2.4.4 -I talloc-2.4.4/lib/replace -c talloc-2.4.4/talloc.c -o stage-$ABI/talloc.o
+            $TC/bin/$TRIPLE-clang -O2 -DHAVE_CONFIG_H -D__STDC_WANT_LIB_EXT1__=1 -I stage-$ABI/include -I talloc-2.4.4 -I talloc-2.4.4/lib/replace -c talloc-2.4.4/lib/replace/replace.c -o stage-$ABI/replace.o
+            $TC/bin/llvm-ar rcs stage-$ABI/lib/libtalloc.a stage-$ABI/talloc.o stage-$ABI/replace.o
+            sed -e "s|@PREFIX@|$PWD/stage-$ABI|g" > stage-$ABI/lib/pkgconfig/talloc.pc <<EOF
+          prefix=@PREFIX@
+          exec_prefix=\${prefix}
+          libdir=\${exec_prefix}/lib
+          includedir=\${prefix}/include
+          Name: talloc
+          Description: Samba talloc (manual static cross-build for proot)
+          Version: 2.4.4
+          Libs: -L\${libdir} -ltalloc
+          Cflags: -I\${includedir}
+          EOF
+            echo "stage-$ABI:"; ls -la stage-$ABI/lib stage-$ABI/lib/pkgconfig stage-$ABI/include
+          done
+
+      - name: Build proot arm64-v8a (static, 16K page)
+        run: |
+          TC=$NDK/toolchains/llvm/prebuilt/linux-x86_64
+          PC=$(find stage-arm64 -name talloc.pc | head -n1); echo "talloc.pc=$PC"; export PKG_CONFIG_PATH=$PWD/$(dirname $PC)
+          OUT=$(cd proot-src/src && pkg-config --cflags --libs talloc); echo "pkg-config from src dir: $OUT"; case "$OUT" in *"-I"*) ;; *) echo "FAIL: pkg-config talloc empty from src dir"; exit 1;; esac
+          make -C proot-src/src distclean 2>/dev/null || true
+          set -o pipefail
+          if command -v swig >/dev/null; then echo "FAIL: swig present on runner (python ext would build)"; exit 1; fi
+          export LDFLAGS="-static -Wl,-z,max-page-size=16384"
+          make -C proot-src/src -j"$(nproc)" \
+            CC=$TC/bin/aarch64-linux-android35-clang \
+            LD=$TC/bin/aarch64-linux-android35-clang \
+            STRIP=$TC/bin/llvm-strip \
+            OBJCOPY=$TC/bin/llvm-objcopy \
+            OBJDUMP=$TC/bin/llvm-objdump \
+            WITHOUT_PYTHON=1 \
+            2>&1 | tee build-arm64.log
+          ls -la proot-src/src/proot
+          mkdir -p out-arm64 && cp proot-src/src/proot out-arm64/proot-arm64
+          cp proot-src/src/loader/loader out-arm64/libprootloader-arm64.so && sha256sum out-arm64/libprootloader-arm64.so
+          $TC/bin/llvm-strip out-arm64/proot-arm64
+          $TC/bin/llvm-readelf -h -d -l out-arm64/proot-arm64 > readelf-arm64.txt 2>&1; grep -E "Class:|NEEDED|LOAD|RUNPATH" readelf-arm64.txt || true
+          file out-arm64/proot-arm64 | tee file-arm64.txt
+          python3 -c "
+          t=open('readelf-arm64.txt').read()
+          assert 'libtalloc' not in t, 'FAIL: dynamic libtalloc NEEDED present'
+          assert 'RUNPATH' not in t and 'RPATH' not in t, 'FAIL: RUNPATH/RPATH present'
+          bad=[l for l in t.splitlines() if 'LOAD' in l and int(l.split()[-1],16) < 16384]
+          assert not bad, ('FAIL: LOAD align <16384', bad)
+          print('readelf asserts PASS arm64')
+          "
+          sha256sum out-arm64/proot-arm64 | tee sha-arm64.txt; stat -c%s out-arm64/proot-arm64
+
+      - name: Build proot x86_64 (static, 16K page)
+        run: |
+          TC=$NDK/toolchains/llvm/prebuilt/linux-x86_64
+          PC=$(find stage-x86_64 -name talloc.pc | head -n1); echo "talloc.pc=$PC"; export PKG_CONFIG_PATH=$PWD/$(dirname $PC)
+          OUT=$(cd proot-src/src && pkg-config --cflags --libs talloc); echo "pkg-config from src dir: $OUT"; case "$OUT" in *"-I"*) ;; *) echo "FAIL: pkg-config talloc empty from src dir"; exit 1;; esac
+          make -C proot-src/src distclean 2>/dev/null || true
+          set -o pipefail
+          if command -v swig >/dev/null; then echo "FAIL: swig present on runner (python ext would build)"; exit 1; fi
+          export LDFLAGS="-static -Wl,-z,max-page-size=16384"
+          make -C proot-src/src -j"$(nproc)" \
+            CC=$TC/bin/x86_64-linux-android35-clang \
+            LD=$TC/bin/x86_64-linux-android35-clang \
+            STRIP=$TC/bin/llvm-strip \
+            OBJCOPY=$TC/bin/llvm-objcopy \
+            OBJDUMP=$TC/bin/llvm-objdump \
+            WITHOUT_PYTHON=1 \
+            2>&1 | tee build-x86_64.log
+          ls -la proot-src/src/proot
+          mkdir -p out-x86_64 && cp proot-src/src/proot out-x86_64/proot-x86_64
+          cp proot-src/src/loader/loader out-x86_64/libprootloader-x86_64.so && sha256sum out-x86_64/libprootloader-x86_64.so
+          $TC/bin/llvm-strip out-x86_64/proot-x86_64
+          $TC/bin/llvm-readelf -h -d -l out-x86_64/proot-x86_64 > readelf-x86.txt 2>&1; grep -E "Class:|NEEDED|LOAD|RUNPATH" readelf-x86.txt || true
+          file out-x86_64/proot-x86_64 | tee file-x86.txt
+          python3 -c "
+          t=open('readelf-x86.txt').read()
+          assert 'libtalloc' not in t, 'FAIL: dynamic libtalloc NEEDED present'
+          assert 'RUNPATH' not in t and 'RPATH' not in t, 'FAIL: RUNPATH/RPATH present'
+          bad=[l for l in t.splitlines() if 'LOAD' in l and int(l.split()[-1],16) < 16384]
+          assert not bad, ('FAIL: LOAD align <16384', bad)
+          print('readelf asserts PASS x86')
+          "
+          sha256sum out-x86_64/proot-x86_64 | tee sha-x86.txt; stat -c%s out-x86_64/proot-x86_64
+
+      - name: Publish release assets (create-then-upload, unmasked)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          TAG=build-${{ github.run_id }}-proot
+          cat sha-arm64.txt sha-x86.txt > sha256sums.txt
+          sha256sum out-arm64/libprootloader-arm64.so out-x86_64/libprootloader-x86_64.so >> sha256sums.txt
+          ASSETS="out-arm64/proot-arm64 out-x86_64/proot-x86_64 out-arm64/libprootloader-arm64.so out-x86_64/libprootloader-x86_64.so proot-commit.txt submodule-commits.txt talloc-sha.txt sha256sums.txt config-host.h waf-configure.log readelf-arm64.txt readelf-x86.txt file-arm64.txt file-x86.txt"
+          for f in $ASSETS; do test -s "$f" || { echo "EMPTY/MISSING ASSET $f"; exit 1; }; done
+          ls -l $ASSETS
+          gh release view $TAG --repo ${{ github.repository }} >/dev/null 2>&1 || gh release create $TAG --repo ${{ github.repository }} --prerelease --title "proot build ${{ github.run_id }}" --notes "upstream proot-me v5.4.0 static build; actions artifact quota exhausted on account"
+          for f in $ASSETS; do gh release upload $TAG --repo ${{ github.repository }} "$f" --clobber; done
+          gh release view $TAG --repo ${{ github.repository }} --json url,tagName --jq .url

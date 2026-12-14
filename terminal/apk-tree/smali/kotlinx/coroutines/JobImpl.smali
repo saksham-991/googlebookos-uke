@@ -1,0 +1,191 @@
+.class public Lkotlinx/coroutines/JobImpl;
+.super Lkotlinx/coroutines/JobSupport;
+.source "go/retraceme 9045327726b62b60d5f72381e5fdd28a21ca49a61ec65d574b76bf3221a099f7"
+
+# interfaces
+.implements Lkotlinx/coroutines/CompletableJob;
+
+
+# annotations
+.annotation runtime Lkotlin/Metadata;
+    d1 = {
+        "\u0000$\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\u0008\u0003\n\u0002\u0010\u000b\n\u0002\u0008\u0007\n\u0002\u0010\u0003\n\u0000\u0008\u0011\u0018\u00002\u00020\u00012\u00020\u0002B\u0011\u0012\u0008\u0010\u0003\u001a\u0004\u0018\u00010\u0004\u00a2\u0006\u0004\u0008\u0005\u0010\u0006J\u0008\u0010\r\u001a\u00020\u0008H\u0016J\u0010\u0010\u000e\u001a\u00020\u00082\u0006\u0010\u000f\u001a\u00020\u0010H\u0016J\u0008\u0010\u000b\u001a\u00020\u0008H\u0003R\u0014\u0010\u0007\u001a\u00020\u00088PX\u0090\u0004\u00a2\u0006\u0006\u001a\u0004\u0008\t\u0010\nR\u0014\u0010\u000b\u001a\u00020\u0008X\u0090\u0004\u00a2\u0006\u0008\n\u0000\u001a\u0004\u0008\u000c\u0010\n\u00a8\u0006\u0011"
+    }
+    d2 = {
+        "Lkotlinx/coroutines/JobImpl;",
+        "Lkotlinx/coroutines/JobSupport;",
+        "Lkotlinx/coroutines/CompletableJob;",
+        "parent",
+        "Lkotlinx/coroutines/Job;",
+        "<init>",
+        "(Lkotlinx/coroutines/Job;)V",
+        "onCancelComplete",
+        "",
+        "getOnCancelComplete$external__kotlinx_coroutines__linux_glibc_common__kotlinx_coroutines_host",
+        "()Z",
+        "handlesException",
+        "getHandlesException$external__kotlinx_coroutines__linux_glibc_common__kotlinx_coroutines_host",
+        "complete",
+        "completeExceptionally",
+        "exception",
+        "",
+        "external__kotlinx.coroutines__linux_glibc_common__kotlinx_coroutines-host"
+    }
+    k = 0x1
+    mv = {
+        0x2,
+        0x2,
+        0x0
+    }
+    xi = 0x30
+.end annotation
+
+
+# instance fields
+.field private final handlesException:Z
+
+
+# direct methods
+.method public constructor <init>(Lkotlinx/coroutines/Job;)V
+    .locals 1
+
+    const/4 v0, 0x1
+
+    invoke-direct {p0, v0}, Lkotlinx/coroutines/JobSupport;-><init>(Z)V
+
+    invoke-virtual {p0, p1}, Lkotlinx/coroutines/JobSupport;->initParentJob(Lkotlinx/coroutines/Job;)V
+
+    invoke-direct {p0}, Lkotlinx/coroutines/JobImpl;->handlesException()Z
+
+    move-result p1
+
+    iput-boolean p1, p0, Lkotlinx/coroutines/JobImpl;->handlesException:Z
+
+    return-void
+.end method
+
+.method private final handlesException()Z
+    .locals 3
+
+    invoke-virtual {p0}, Lkotlinx/coroutines/JobSupport;->getParentHandle$external__kotlinx_coroutines__linux_glibc_common__kotlinx_coroutines_host()Lkotlinx/coroutines/ChildHandle;
+
+    move-result-object p0
+
+    instance-of v0, p0, Lkotlinx/coroutines/ChildHandleNode;
+
+    const/4 v1, 0x0
+
+    if-eqz v0, :cond_0
+
+    check-cast p0, Lkotlinx/coroutines/ChildHandleNode;
+
+    goto :goto_0
+
+    :cond_0
+    move-object p0, v1
+
+    :goto_0
+    const/4 v0, 0x0
+
+    if-eqz p0, :cond_4
+
+    invoke-virtual {p0}, Lkotlinx/coroutines/JobNode;->getJob()Lkotlinx/coroutines/JobSupport;
+
+    move-result-object p0
+
+    if-nez p0, :cond_1
+
+    goto :goto_2
+
+    :cond_1
+    invoke-virtual {p0}, Lkotlinx/coroutines/JobSupport;->getHandlesException$external__kotlinx_coroutines__linux_glibc_common__kotlinx_coroutines_host()Z
+
+    move-result v2
+
+    if-eqz v2, :cond_2
+
+    const/4 p0, 0x1
+
+    return p0
+
+    :cond_2
+    invoke-virtual {p0}, Lkotlinx/coroutines/JobSupport;->getParentHandle$external__kotlinx_coroutines__linux_glibc_common__kotlinx_coroutines_host()Lkotlinx/coroutines/ChildHandle;
+
+    move-result-object p0
+
+    instance-of v2, p0, Lkotlinx/coroutines/ChildHandleNode;
+
+    if-eqz v2, :cond_3
+
+    check-cast p0, Lkotlinx/coroutines/ChildHandleNode;
+
+    goto :goto_1
+
+    :cond_3
+    move-object p0, v1
+
+    :goto_1
+    if-eqz p0, :cond_4
+
+    invoke-virtual {p0}, Lkotlinx/coroutines/JobNode;->getJob()Lkotlinx/coroutines/JobSupport;
+
+    move-result-object p0
+
+    if-nez p0, :cond_1
+
+    :cond_4
+    :goto_2
+    return v0
+.end method
+
+
+# virtual methods
+.method public complete()Z
+    .locals 1
+
+    sget-object v0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
+
+    invoke-virtual {p0, v0}, Lkotlinx/coroutines/JobSupport;->makeCompleting$external__kotlinx_coroutines__linux_glibc_common__kotlinx_coroutines_host(Ljava/lang/Object;)Z
+
+    move-result p0
+
+    return p0
+.end method
+
+.method public completeExceptionally(Ljava/lang/Throwable;)Z
+    .locals 4
+
+    invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    new-instance v0, Lkotlinx/coroutines/CompletedExceptionally;
+
+    const/4 v1, 0x2
+
+    const/4 v2, 0x0
+
+    const/4 v3, 0x0
+
+    invoke-direct {v0, p1, v3, v1, v2}, Lkotlinx/coroutines/CompletedExceptionally;-><init>(Ljava/lang/Throwable;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+
+    invoke-virtual {p0, v0}, Lkotlinx/coroutines/JobSupport;->makeCompleting$external__kotlinx_coroutines__linux_glibc_common__kotlinx_coroutines_host(Ljava/lang/Object;)Z
+
+    move-result p0
+
+    return p0
+.end method
+
+.method public getHandlesException$external__kotlinx_coroutines__linux_glibc_common__kotlinx_coroutines_host()Z
+    .locals 0
+
+    iget-boolean p0, p0, Lkotlinx/coroutines/JobImpl;->handlesException:Z
+
+    return p0
+.end method
+
+.method public getOnCancelComplete$external__kotlinx_coroutines__linux_glibc_common__kotlinx_coroutines_host()Z
+    .locals 0
+
+    const/4 p0, 0x1
+
+    return p0
+.end method

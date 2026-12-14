@@ -1,0 +1,161 @@
+name: build-rootfs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rootfs:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            debarch: arm64
+          - arch: amd64
+            runner: ubuntu-24.04
+            debarch: amd64
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        working-directory: terminal
+    steps:
+      - name: Install debootstrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y debootstrap binfmt-support qemu-user-static || sudo apt-get install -y debootstrap
+          echo STARTED $(date -u +%FT%TZ) arch=${{ matrix.debarch }}
+
+      - name: debootstrap trixie minbase (snapshot-pinned, signed)
+        run: |
+          SNAP=20261213T200034Z  # literal pin (sealed run 49156731438); bump deliberately per dispatch
+          echo "snapshot=$SNAP mirror=http://snapshot.debian.org/archive/debian/$SNAP/" | tee snapshot-pin.txt
+          sudo rm -rf rootfs
+          sudo debootstrap --variant=minbase --arch=${{ matrix.debarch }} trixie rootfs http://snapshot.debian.org/archive/debian/$SNAP/
+          ls rootfs/usr/bin/bash rootfs/usr/bin/apt-get
+
+      - name: Ensure script(1) from util-linux + prune
+        run: |
+          sudo chroot rootfs /usr/bin/apt-get -o Acquire::Check-Valid-Until=false update
+          sudo chroot rootfs /usr/bin/apt-get -o Acquire::Check-Valid-Until=false install -y --no-install-recommends util-linux procps xwayland x11-utils fonts-dejavu-core xkb-data mesa-utils glmark2 vkmark weston mesa-vulkan-drivers xfce4 mousepad libuv1t64 libjson-c5 libwebsockets-evlib-uv libcap2 libssl3t64 zlib1g
+          ls -l rootfs/usr/bin/script rootfs/usr/bin/bash
+          sudo rm -rf rootfs/usr/share/doc/* rootfs/usr/share/man/* rootfs/usr/share/info/* \
+            rootfs/var/lib/apt/lists/* rootfs/var/cache/apt/* rootfs/var/log/* \
+            rootfs/usr/share/locale/*
+          sudo mkdir -p rootfs/usr/share/locale/C.UTF-8 2>/dev/null || true
+          sudo du -sh rootfs || true
+
+      - name: Bake pinned mesa-freedreno (Turnip + KGSL native GL)
+        if: matrix.debarch == 'arm64'
+        run: |
+          set -o pipefail
+          URL=https://github.com/sabamdarif/termux-desktop/releases/download/mesa-freedreno-27.0.0-devel-20261025/mesa-freedreno-27.0.0-devel-20261025-aarch64.zip
+          wget -q "$URL" -O /tmp/mesa-freedreno.zip
+          echo "7258d559c72b1127542c4fe5ee2a216b214f6e35c3fdeef044e1f2f2c54004dc  /tmp/mesa-freedreno.zip" | sha256sum -c -
+          sudo unzip -o -q /tmp/mesa-freedreno.zip -d rootfs
+          sudo chroot rootfs /usr/sbin/ldconfig
+          ls -l rootfs/opt/mesa-freedreno/share/vulkan/icd.d/freedreno_icd.aarch64.json \
+                rootfs/opt/mesa-freedreno/lib/aarch64-linux-gnu/libvulkan_freedreno.so \
+                rootfs/opt/mesa-freedreno/lib/aarch64-linux-gnu/dri/kgsl_dri.so
+
+      - name: Install ttyd from Debian sid pool deb (ttyd absent in trixie)
+        run: |
+          set -o pipefail
+          DEB=ttyd_1.7.7-8_${{ matrix.debarch }}.deb
+          URL=https://deb.debian.org/debian/pool/main/t/ttyd/$DEB
+          echo "ttyd deb: $URL"
+          sudo wget -q $URL -O rootfs/tmp/ttyd.deb
+          sudo sha256sum rootfs/tmp/ttyd.deb | tee ttyd-deb-sha.txt
+          SHA=$(awk '{print $1}' ttyd-deb-sha.txt)
+          if [ "${{ matrix.debarch }}" = "arm64" ]; then EXP=7931c891d72b45e9273e56e0f54f0dfaa9f943d75ece4718b882ba64c17e7171; else EXP=2cd573842ad6a9b0b5db771db7edfc1640ae14e3d726de0b9adca86cec3c6b37; fi
+          echo "ttyd deb sha256=$SHA expected=$EXP"; test "$SHA" = "$EXP"
+          sudo chroot rootfs /usr/bin/dpkg -i /tmp/ttyd.deb
+          sudo chroot rootfs /usr/bin/dpkg-query -W -f='${Status}\n' ttyd
+          sudo chroot rootfs /usr/bin/ttyd --version
+          sudo rm -f rootfs/tmp/ttyd.deb
+
+      - name: XFCE dpkg asserts + evidence logs (present/absent hard-fail)
+        run: |
+          sudo chroot rootfs /usr/bin/apt-cache depends xfce4 > apt-depends-xfce4.txt 2>&1 || true
+          sudo chroot rootfs /usr/bin/apt-cache show xfce4 > apt-show-xfce4.txt 2>&1 || true
+          sudo chroot rootfs /usr/bin/apt-cache policy xfce4-session-wayland labwc xfwm4-wayland > apt-policy-wayland.txt 2>&1 || true
+          sudo chroot rootfs /usr/bin/dpkg-query -W > dpkg-query-W.txt 2>&1
+          sudo chroot rootfs /usr/bin/dpkg-query -l > dpkg-query-l.txt 2>&1 || true
+          grep -i xfce dpkg-query-l.txt > dpkg-xfce.txt || true
+          for pkg in xfce4 xfce4-settings xfwm4 xfce4-panel xfdesktop4 thunar mousepad ttyd; do
+            ST=$(sudo chroot rootfs /usr/bin/dpkg-query -W -f='${Status}' $pkg 2>/dev/null || true)
+            case "$ST" in *"install ok installed"*) echo "present OK: $pkg";; *) echo "MISSING PRESENT-SET: $pkg (status='$ST')"; exit 1;; esac
+          done
+          for pkg in xfce4-goodies openbox tint2 pcmanfm ristretto xfce4-terminal parole; do
+            ST=$(sudo chroot rootfs /usr/bin/dpkg-query -W -f='${Status}' $pkg 2>/dev/null || true)
+            case "$ST" in *"install ok installed"*) echo "FORBIDDEN PRESENT: $pkg"; exit 1;; *) echo "absent OK: $pkg";; esac
+          done
+          LO=$(sudo chroot rootfs /usr/bin/dpkg-query -W -f='${Status} ${Package}\n' 'libreoffice*' 2>/dev/null | grep "install ok installed" || true)
+          if [ -n "$LO" ]; then echo "FORBIDDEN PRESENT: libreoffice ($LO)"; exit 1; fi
+          echo "absent OK: libreoffice*"
+          test -x rootfs/usr/bin/ttyd && echo "ttyd executable present" 
+
+      - name: Write gbos-xsession.sh (XFCE session) + X11 runtime dirs
+        run: |
+          sudo tee rootfs/usr/local/bin/gbos-xsession.sh > /dev/null <<'EOS'
+          #!/bin/sh
+          # gbOS minimal DE session: wait for Xwayland :0, then xfce4-session
+          i=0; while [ ! -e /tmp/.X11-unix/X0 ] && [ $i -lt 100 ]; do sleep 0.2; i=$((i+1)); done
+          exec xfce4-session
+          EOS
+          sudo chmod 755 rootfs/usr/local/bin/gbos-xsession.sh
+          sudo mkdir -p rootfs/tmp/.X11-unix rootfs/run
+          sudo chmod 1777 rootfs/tmp/.X11-unix rootfs/tmp
+          ls -l rootfs/usr/local/bin/gbos-xsession.sh
+
+      - name: Pack + proof (per-file tar asserts + size budget 320MiB)
+        run: |
+          set -o pipefail
+          sudo du -sb rootfs | tee rootfs-du.txt
+          sudo tar -czf rootfs-${{ matrix.arch }}.tar.gz -C rootfs .
+          sha256sum rootfs-${{ matrix.arch }}.tar.gz | tee sha256sums.txt
+          tar -tzf rootfs-${{ matrix.arch }}.tar.gz > tar-listing.txt
+          for f in ./usr/bin/script ./usr/bin/bash ./usr/bin/apt-get ./usr/bin/ttyd ./usr/bin/Xwayland ./usr/bin/xfce4-session ./usr/bin/xfwm4 ./usr/bin/xfdesktop ./usr/bin/thunar ./usr/bin/mousepad ./usr/bin/glxinfo ./usr/bin/glmark2 ./usr/bin/vkmark ./usr/bin/weston; do
+            grep -qx "$f" tar-listing.txt || { echo "MISSING IN TAR: $f"; exit 1; }
+            echo "tar OK: $f"
+          done
+          echo "icd.d contents:"; grep "icd.d/" tar-listing.txt || true
+          if [ "${{ matrix.debarch }}" = "arm64" ]; then
+            grep -qx "./usr/share/vulkan/icd.d/freedreno_icd.json" tar-listing.txt || { echo "MISSING freedreno_icd.json (arm64)"; exit 1; }
+            echo "freedreno ICD present (arm64): freedreno_icd.json"
+            for f in ./opt/mesa-freedreno/share/vulkan/icd.d/freedreno_icd.aarch64.json ./opt/mesa-freedreno/lib/aarch64-linux-gnu/libvulkan_freedreno.so ./opt/mesa-freedreno/lib/aarch64-linux-gnu/dri/kgsl_dri.so; do
+              grep -qx "$f" tar-listing.txt || { echo "MISSING IN TAR: $f"; exit 1; }
+              echo "tar OK: $f"
+            done
+          else
+            grep -qx "./usr/share/vulkan/icd.d/lvp_icd.json" tar-listing.txt || { echo "MISSING icd.d sanity (amd64)"; exit 1; }
+            echo "amd64: no freedreno/Turnip ICD by design (ARM-only); icd.d sanity via lvp_icd.json; runtime freedreno selection is arm64-only, amd64 execution-unproven"
+          fi
+          tar -tvzf rootfs-${{ matrix.arch }}.tar.gz | grep "gbos-xsession.sh" | grep -q "^-rwxr-xr-x" || { echo "FAIL: gbos-xsession.sh mode not 755 in tar"; exit 1; }
+          tar -xzOf rootfs-${{ matrix.arch }}.tar.gz ./usr/local/bin/gbos-xsession.sh | grep -q "exec xfce4-session" || { echo "FAIL: gbos-xsession.sh content"; exit 1; }
+          echo "gbos-xsession mode+content OK"
+          # xkb chosen in-rootfs (self-contained, tar-proofed) over bind-mounting the app's files/xkb:
+          # one less runtime mount/path dependency for the root stack.
+          grep -q "^./usr/share/X11/xkb/" tar-listing.txt || { echo "MISSING xkb-data tree (/usr/share/X11/xkb)"; exit 1; }
+          echo "xkb-data tree present: /usr/share/X11/xkb"
+          SZ=$(stat -c%s rootfs-${{ matrix.arch }}.tar.gz); echo "tar.gz bytes=$SZ budget=335544320 (320MiB; weston+vulkan delta +~105MB vs sealed 194.8/201.4MB, owner-ordered GPU bar)"
+          [ "$SZ" -le 335544320 ] || { echo "SIZE BUDGET EXCEEDED"; exit 1; }
+          ls -lh rootfs-${{ matrix.arch }}.tar.gz
+
+      - name: Publish release asset (create-then-upload, unmasked)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          TAG=build-${{ github.run_id }}-rootfs-${{ matrix.arch }}
+          TAR="rootfs-${{ matrix.arch }}.tar.gz"
+          REST="sha256sums.txt snapshot-pin.txt apt-depends-xfce4.txt apt-show-xfce4.txt apt-policy-wayland.txt dpkg-query-W.txt dpkg-xfce.txt ttyd-deb-sha.txt tar-listing.txt rootfs-du.txt"
+          ls -l $TAR $REST
+          test -s "$TAR" || { echo "EMPTY/MISSING TAR $TAR"; exit 1; }
+          gh release view $TAG --repo ${{ github.repository }} >/dev/null 2>&1 || gh release create $TAG --repo ${{ github.repository }} --prerelease --title "rootfs ${{ matrix.arch }} ${{ github.run_id }}" --notes "debootstrap trixie (snapshot-pinned) minbase ${{ matrix.arch }}; actions artifact quota exhausted on account"
+          gh release upload $TAG --repo ${{ github.repository }} $TAR --clobber
+          for f in $REST; do if [ -s "$f" ]; then gh release upload $TAG --repo ${{ github.repository }} "$f" --clobber; else echo "SKIP-EMPTY $f"; fi; done
+          gh release view $TAG --repo ${{ github.repository }} --json url,tagName --jq .url

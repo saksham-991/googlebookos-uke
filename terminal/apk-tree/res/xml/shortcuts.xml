@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:icon="@drawable/ic_shortcut_new_window" android:enabled="true" android:shortcutId="new_window" android:shortcutShortLabel="@string/shortcut_new_window" android:shortcutLongLabel="@string/shortcut_new_window">
+        <intent android:targetPackage="com.gbOS.terminal" android:action="android.virtualization.terminal.action.NEW_WINDOW" android:targetClass="com.android.virtualization.terminal.new2.ui.MainActivity" />
+    </shortcut>
+    <shortcut android:icon="@drawable/ic_shortcut_settings" android:enabled="true" android:shortcutId="settings" android:shortcutShortLabel="@string/shortcut_settings" android:shortcutLongLabel="@string/shortcut_settings">
+        <intent android:targetPackage="com.gbOS.terminal" android:action="android.virtualization.terminal.action.OPEN_SETTINGS" android:targetClass="com.android.virtualization.terminal.new2.ui.MainActivity" />
+    </shortcut>
+</shortcuts>

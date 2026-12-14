@@ -1,0 +1,34 @@
+.class public final Lkotlin/jvm/internal/Ref$ShortRef;
+.super Ljava/lang/Object;
+.source "go/retraceme 9045327726b62b60d5f72381e5fdd28a21ca49a61ec65d574b76bf3221a099f7"
+
+# interfaces
+.implements Ljava/io/Serializable;
+
+
+# instance fields
+.field public element:S
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public toString()Ljava/lang/String;
+    .locals 0
+
+    iget-short p0, p0, Lkotlin/jvm/internal/Ref$ShortRef;->element:S
+
+    invoke-static {p0}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+
+    move-result-object p0
+
+    return-object p0
+.end method
