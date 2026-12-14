@@ -17,6 +17,7 @@
 .field public static procWeston:Ljava/lang/Process;
 .field public static procXwayland:Ljava/lang/Process;
 .field public static ttydPort:I
+.field public static fetchWatch:Z
 .field public static progressFlow:Lkotlinx/coroutines/flow/MutableStateFlow;
 .field public static lastDigest:Ljava/lang/String;
 
@@ -1325,9 +1326,13 @@
 .end method
 
 .method public static stageScript()Z
-    .locals 4
+    .locals 6
 
     :try_start_0
+    const-string v0, "stageScript-diag: enter"
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
     invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->filesDir()Ljava/lang/String;
 
     move-result-object v0
@@ -1349,10 +1354,76 @@
     invoke-static {v0, v1, v2}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->copyAsset(Ljava/lang/String;Ljava/io/File;F)J
 
     move-result-wide v2
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    const-string v4, "stageScript-diag: copyAsset len="
+
+    invoke-direct {v0, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0, v2, v3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    const-string v4, "stageScript-diag: exists="
+
+    invoke-direct {v0, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v1}, Ljava/io/File;->exists()Z
+
+    move-result v4
+
+    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v4, " filelen="
+
+    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v1}, Ljava/io/File;->length()J
+
+    move-result-wide v4
+
+    invoke-virtual {v0, v4, v5}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
 
     invoke-static {v1}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->sha256OfFile(Ljava/io/File;)Ljava/lang/String;
 
     move-result-object v0
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    const-string v4, "stageScript-diag: computed sha="
+
+    invoke-direct {v1, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v1}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
 
     const-string v1, "4acc63fbfdb82bdaae5c705b107db5e7250df6ffb7aaebf6b7e1d16021772e3a"
 
@@ -1379,12 +1450,24 @@
 
     :catch_0
     move-exception v0
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    const-string v4, "stageScript-diag: threw "
+
+    invoke-direct {v1, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {v0}, Ljava/lang/Throwable;->toString()Ljava/lang/String;
 
     move-result-object v0
 
-    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
 
     const/4 v0, 0x0
 
@@ -1394,7 +1477,7 @@
 .method public static isInstalledRoot()Z
     .locals 2
 
-    const-string v0, "test -f /data/local/chroot-distro/debian/usr/bin/bash && test -f /data/local/chroot-distro/debian/.gbos-installed"
+    const-string v0, "test -f /data/local/tmp/chroovm/debian/usr/bin/bash && test -f /data/local/tmp/chroovm/debian/.gbos-installed"
 
     const/16 v1, 0xa
 
@@ -1455,8 +1538,67 @@
 .end method
 
 .method public static isInstalledAny()Z
-    .locals 1
+    .locals 3
 
+    :try_start_0
+    new-instance v0, Ljava/io/File;
+
+    const-string v1, "/data/local/tmp/chroovm/debian/usr/bin/bash"
+
+    invoke-direct {v0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/io/File;->exists()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_legacy
+
+    new-instance v0, Ljava/io/File;
+
+    const-string v1, "/data/local/tmp/chroovm/debian/.gbos-installed"
+
+    invoke-direct {v0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/io/File;->exists()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_legacy
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_legacy
+    new-instance v0, Ljava/io/File;
+
+    const-string v1, "/data/local/chroot-distro/debian/usr/bin/bash"
+
+    invoke-direct {v0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/io/File;->exists()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_su
+
+    new-instance v0, Ljava/io/File;
+
+    const-string v1, "/data/local/chroot-distro/debian/.gbos-installed"
+
+    invoke-direct {v0, v1}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0}, Ljava/io/File;->exists()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_su
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_su
     invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->isInstalledProot()Z
 
     move-result v0
@@ -1482,6 +1624,15 @@
     invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->isInstalledRoot()Z
 
     move-result v0
+
+    return v0
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    move-exception v0
+
+    const/4 v0, 0x0
 
     return v0
 .end method
@@ -1636,53 +1787,101 @@
     return v0
 
     :cond_1
-    invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->filesDir()Ljava/lang/String;
+    const-string v0, "test -f /data/local/chroot-distro/debian/usr/bin/bash && test -f /data/local/chroot-distro/debian/.gbos-installed"
 
-    move-result-object v0
+    const/16 v1, 0xa
 
-    const-string v1, "/rootfs.tar.gz"
+    invoke-static {v0, v1}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->suRun(Ljava/lang/String;I)Z
 
-    invoke-static {v0, v1}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result v0
 
-    move-result-object v0
+    if-eqz v0, :cond_fetch
 
-    new-instance v1, Ljava/io/File;
+    const-string v0, "mkdir -p /data/local/tmp/chroovm && chmod 755 /data/local/tmp/chroovm && rm -rf /data/local/tmp/chroovm/debian && (cp -a --reflink=auto /data/local/chroot-distro/debian /data/local/tmp/chroovm/debian 2>/dev/null || cp -a /data/local/chroot-distro/debian /data/local/tmp/chroovm/debian) && chmod 755 /data/local/tmp/chroovm/debian && touch /data/local/tmp/chroovm/debian/.gbos-installed && echo ROOTFS-SEEDED-OK"
 
-    invoke-direct {v1, v0}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+    const/16 v1, 0x258
+
+    invoke-static {v0, v1}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->suRun(Ljava/lang/String;I)Z
+
+    move-result v1
+
+    if-nez v1, :cond_seed_ok
+
+    const-string v0, "installRoot: legacy seed failed, falling back to download"
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    goto :cond_fetch
+
+    :cond_seed_ok
+    const-string v0, "installRoot: seeded rootfs from legacy anchor /data/local/chroot-distro/debian (download skipped)"
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    goto :cond_2
+
+    :cond_fetch
+
 
     invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->assetName()Ljava/lang/String;
 
     move-result-object v0
 
-    const/high16 v2, 0x3f000000
+    const-string v1, "rootfs-arm64.tar.gz"
 
-    invoke-static {v0, v1, v2}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->copyAsset(Ljava/lang/String;Ljava/io/File;F)J
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
-    move-result-wide v2
+    move-result v0
 
-    invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->filesDir()Ljava/lang/String;
+    if-eqz v0, :cond_amd64
 
-    move-result-object v0
+    const-string v1, "https://github.com/saksham-991/googlebookos-uke/releases/download/terminal-assets-v1/rootfs-arm64.tar.gz"
 
-    const-string v1, "/rootfs.tar.gz"
+    const-string v2, "ae4a48ebfeda28065a7c3768c9fbba150f28e5d5e6a68b979f1f794a23d2eaf8"
 
-    invoke-static {v0, v1}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    goto :goto_fetch_url
 
-    move-result-object v0
+    :cond_amd64
+
+    const-string v1, "https://github.com/saksham-991/googlebookos-uke/releases/download/terminal-assets-v1/rootfs-amd64.tar.gz"
+
+    const-string v2, "a3db43ff26b9ee08bbdcb81cd1c7aefc38dd27335122697dfb12415c56fcaf1e"
+
+    :goto_fetch_url
+
+    const-string v4, "umask 022; mkdir -p /data/local/tmp/chroovm/.staging && chmod 755 /data/local/tmp/chroovm /data/local/tmp/chroovm/.staging && cd /data/local/tmp/chroovm/.staging && rm -f rootfs.tar.gz && (curl -fSL -o rootfs.tar.gz "
 
     new-instance v3, Ljava/lang/StringBuilder;
 
-    const-string v1, "mkdir -p /data/local/chroot-distro/.rootfs && cp "
+    invoke-direct {v3, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    invoke-direct {v3, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v3
 
-    const-string v1, " /data/local/chroot-distro/.rootfs/rootfs.tar.gz && rm -rf /data/local/chroot-distro/.staging /data/local/chroot-distro/debian && mkdir -p /data/local/chroot-distro/.staging /data/local/chroot-distro/debian && tar -xzf /data/local/chroot-distro/.rootfs/rootfs.tar.gz -C /data/local/chroot-distro/.staging && cp -a /data/local/chroot-distro/.staging/. /data/local/chroot-distro/debian/ && rm -rf /data/local/chroot-distro/.staging"
+    const-string v4, " 2>/dev/null || wget -O rootfs.tar.gz "
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
 
     invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    const-string v4, ") && echo '"
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    const-string v4, "  rootfs.tar.gz' | sha256sum -c - && rm -rf /data/local/tmp/chroovm/debian && mkdir -p /data/local/tmp/chroovm/debian && rm -rf x && mkdir x && tar -xzf rootfs.tar.gz -C x && cp -a x/. /data/local/tmp/chroovm/debian/ && rm -rf x && chmod 755 /data/local/tmp/chroovm /data/local/tmp/chroovm/debian && echo ROOTFS-FETCH-OK"
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v3
 
@@ -1690,15 +1889,37 @@
 
     move-result-object v3
 
-    const/16 v1, 0x258
+    const-string v1, "installRoot: fetching pinned rootfs from terminal-assets-v1 into /data/local/tmp/chroovm/.staging (sha256-verified)"
+
+    invoke-static {v1}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    const/4 v1, 0x1
+
+    sput-boolean v1, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->fetchWatch:Z
+
+    new-instance v1, Lcom/android/virtualization/terminal/new2/core/ChrootBackend$FetchWatchdog;
+
+    invoke-direct {v1}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend$FetchWatchdog;-><init>()V
+
+    new-instance v4, Ljava/lang/Thread;
+
+    invoke-direct {v4, v1}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+
+    invoke-virtual {v4}, Ljava/lang/Thread;->start()V
+
+    const/16 v1, 0x708
 
     invoke-static {v3, v1}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->suRun(Ljava/lang/String;I)Z
 
     move-result v1
 
+    const/4 v4, 0x0
+
+    sput-boolean v4, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->fetchWatch:Z
+
     if-nez v1, :cond_2
 
-    const-string v0, "installRoot: su extract/cp failed"
+    const-string v0, "installRoot: rootfs download/sha256/extract failed (see log above)"
 
     invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
 
@@ -1707,7 +1928,12 @@
     return v0
 
     :cond_2
-    const-string v3, "cp /etc/hosts /data/local/chroot-distro/debian/etc/hosts 2>/dev/null; printf '3003 aid_inet\\n3004 aid_net_raw\\n1003 aid_graphics\\n1004 aid_input\\n1005 aid_audio\\n1006 aid_video\\n1007 aid_drm\\n' >> /data/local/chroot-distro/debian/etc/group; chroot /data/local/chroot-distro/debian /sbin/usermod -G 3003 -a root 2>/dev/null; chroot /data/local/chroot-distro/debian /bin/sh -c 'id _apt >/dev/null 2>&1 && /sbin/usermod -g 3003 -G 3003,3004 -a _apt 2>/dev/null'; touch /data/local/chroot-distro/debian/.gbos-installed; true"
+    const-string v0, "installRoot: rootfs present at /data/local/tmp/chroovm/debian (seeded or downloaded+sha256-verified)"
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+
+    const-string v3, "cp /etc/hosts /data/local/tmp/chroovm/debian/etc/hosts 2>/dev/null; printf '3003 aid_inet\\n3004 aid_net_raw\\n1003 aid_graphics\\n1004 aid_input\\n1005 aid_audio\\n1006 aid_video\\n1007 aid_drm\\n' >> /data/local/tmp/chroovm/debian/etc/group; chroot /data/local/tmp/chroovm/debian /sbin/usermod -G 3003 -a root 2>/dev/null; chroot /data/local/tmp/chroovm/debian /bin/sh -c 'id _apt >/dev/null 2>&1 && /sbin/usermod -g 3003 -G 3003,3004 -a _apt 2>/dev/null'; touch /data/local/tmp/chroovm/debian/.gbos-installed; true"
 
     const/16 v1, 0x78
 
@@ -1726,6 +1952,10 @@
     return v0
 
     :cond_3
+    const-string v0, "installRoot: .gbos-installed marker written"
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
     const/high16 v0, 0x3f800000
 
     invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->setProgress(F)V
@@ -2438,9 +2668,9 @@
 
     sget v3, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->ttydPort:I
 
-    const-string v4, "localhost"
+    const-string v4, "127.0.0.1"
 
-    const/4 v5, 0x0
+    const-string v5, "gbos-local"
 
     invoke-direct {v2, v3, v4, v5}, Lcom/android/virtualization/terminal/new2/core/TerminalAddress;-><init>(ILjava/lang/String;Ljava/lang/String;)V
 
@@ -2449,6 +2679,24 @@
     iput-object v2, v1, Lcom/android/virtualization/terminal/new2/core/VmState$Running;->terminalAddress:Lcom/android/virtualization/terminal/new2/core/TerminalAddress;
 
     invoke-static {v0, v1}, Lcom/android/virtualization/terminal/new2/core/VmController;->access$updateVmStateToRunning(Lcom/android/virtualization/terminal/new2/core/VmController;Lcom/android/virtualization/terminal/new2/core/VmState$Running;)V
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    const-string v1, "publishRunning: TERMINAL-UP url=http://127.0.0.1:"
+
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    sget v1, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->ttydPort:I
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
 
     return-void
 .end method
@@ -2856,7 +3104,7 @@
     .locals 7
 
     :try_start_0
-    const-string v0, "C=/data/local/chroot-distro/debian; D=/data/local/tmp/gbos-weston-diag.log; F=/data/data/com.gbOS.terminal/files; echo === $(date) === >> $D; mkdir -p $C/tmp/gbos-run; chmod 700 $C/tmp/gbos-run; chown 0:0 $C/tmp/gbos-run; ls -la $C/run $C/tmp/gbos-run >> $D 2>&1; stat $C/run/wayland-0 >> $D 2>&1; stat $F/wayland-0 >> $D 2>&1; mount | grep chroot-distro >> $D 2>&1; readlink -f $C/run >> $D 2>&1; ls -la $C/run >> $D 2>&1; stat -c '%d:%i %n' $C/run $F >> $D 2>&1; mountpoint -q $C/tmp/gbos-run && umount $C/tmp/gbos-run; rm -rf $C/tmp/gbos-run; mkdir -p $C/tmp/gbos-run; chmod 700 $C/tmp/gbos-run; chown 0:0 $C/tmp/gbos-run; mount --bind $F $C/tmp/gbos-run >> $D 2>&1; echo dirbind_rc=$? >> $D; ls -la $C/tmp/gbos-run >> $D 2>&1; ls -la $F >> $D 2>&1; nohup chroot /data/local/chroot-distro/debian /usr/bin/env HOME=/root XDG_RUNTIME_DIR=/tmp/gbos-run WAYLAND_DISPLAY=wayland-0 XKB_CONFIG_ROOT=/usr/share/X11/xkb GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0 /usr/bin/weston --backend=wayland --renderer=pixman --xwayland --socket=wayland-1 --continue-without-input > "
+    const-string v0, "C=/data/local/tmp/chroovm/debian; D=/data/local/tmp/gbos-weston-diag.log; F=/data/data/com.gbOS.terminal/files; echo === $(date) === >> $D; mkdir -p $C/tmp/gbos-run; chmod 700 $C/tmp/gbos-run; chown 0:0 $C/tmp/gbos-run; ls -la $C/run $C/tmp/gbos-run >> $D 2>&1; stat $C/run/wayland-0 >> $D 2>&1; stat $F/wayland-0 >> $D 2>&1; mount | grep chroovm >> $D 2>&1; readlink -f $C/run >> $D 2>&1; ls -la $C/run >> $D 2>&1; stat -c '%d:%i %n' $C/run $F >> $D 2>&1; mountpoint -q $C/tmp/gbos-run && umount $C/tmp/gbos-run; rm -rf $C/tmp/gbos-run; mkdir -p $C/tmp/gbos-run; chmod 700 $C/tmp/gbos-run; chown 0:0 $C/tmp/gbos-run; mount --bind $F $C/tmp/gbos-run >> $D 2>&1; echo dirbind_rc=$? >> $D; ls -la $C/tmp/gbos-run >> $D 2>&1; ls -la $F >> $D 2>&1; nohup chroot /data/local/tmp/chroovm/debian /usr/bin/env HOME=/root XDG_RUNTIME_DIR=/tmp/gbos-run WAYLAND_DISPLAY=wayland-0 XKB_CONFIG_ROOT=/usr/share/X11/xkb GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0 /usr/bin/weston --backend=wayland --renderer=pixman --xwayland --socket=wayland-1 --continue-without-input > "
 
     invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->filesDir()Ljava/lang/String;
 
@@ -2919,7 +3167,7 @@
 
     new-instance v2, Ljava/lang/StringBuilder;
 
-    const-string v3, "nohup chroot /data/local/chroot-distro/debian /usr/bin/env HOME=/root XDG_RUNTIME_DIR=/tmp/gbos-run WAYLAND_DISPLAY="
+    const-string v3, "nohup chroot /data/local/tmp/chroovm/debian /usr/bin/env HOME=/root XDG_RUNTIME_DIR=/tmp/gbos-run WAYLAND_DISPLAY="
 
     invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
@@ -2964,7 +3212,7 @@
 
     if-ge v2, v3, :cond_1
 
-    const-string v3, "test -S /data/local/chroot-distro/debian/tmp/.X11-unix/X0"
+    const-string v3, "test -S /data/local/tmp/chroovm/debian/tmp/.X11-unix/X0"
 
     const/4 v4, 0x5
 
@@ -3029,7 +3277,7 @@
 
     move-result-object v0
 
-    const-string v1, " /data/local/chroot-distro/debian/run && mount --bind /dev /data/local/chroot-distro/debian/dev && mount -t proc proc /data/local/chroot-distro/debian/proc && mount -t sysfs sysfs /data/local/chroot-distro/debian/sys && mkdir -p /data/local/chroot-distro/debian/dev/pts && mount -t devpts devpts /data/local/chroot-distro/debian/dev/pts; true"
+    const-string v1, " /data/local/tmp/chroovm/debian/run && mount --bind /dev /data/local/tmp/chroovm/debian/dev && mount -t proc proc /data/local/tmp/chroovm/debian/proc && mount -t sysfs sysfs /data/local/tmp/chroovm/debian/sys && mkdir -p /data/local/tmp/chroovm/debian/dev/pts && mount -t devpts devpts /data/local/tmp/chroovm/debian/dev/pts; true"
 
     invoke-static {v0, v1}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
@@ -3044,7 +3292,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_stage_ok
+    if-nez v0, :cond_stage_ok
 
     const-string v0, "startStackRoot: stageScript failed (chroot-distro.sh not staged)"
 
@@ -3117,7 +3365,11 @@
 
     new-instance v2, Ljava/lang/StringBuilder;
 
-    const-string v3, "CHROOT_DISTRO_PATH=/data/local/chroot-distro unshare -m /system/bin/sh -c 'mount --make-rprivate / || mount -o remount,private /; echo make_private_rc=$?; exec /system/bin/sh "
+    # DONOTTOUCHTHIS: non-recursive RW bind of host / inside this private mount ns only.
+    # RW BY OWNER DESIGN for in-chroot host maintenance (guest /DONOTTOUCHTHIS = host /).
+    # Namespace-local + make-rprivate: mounts never leak to host; dies with ttyd ns.
+    # Never --rbind (self-nesting); failures log to ttyd.log and ttyd still execs.
+    const-string v3, "CHROOT_DISTRO_PATH=/data/local/tmp/chroovm unshare -m /system/bin/sh -c 'mount --make-rprivate / || mount -o remount,private /; echo make_private_rc=$?; T=/data/local/tmp/chroovm/debian/DONOTTOUCHTHIS; mkdir -p $T; chmod 755 $T; mount --bind / $T; echo DONOTTOUCHTHIS_bind_rc=$?; mount --make-rprivate $T; echo DONOTTOUCHTHIS_priv_rc=$?; ls $T; exec /system/bin/sh "
 
     invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
@@ -3125,7 +3377,7 @@
 
     move-result-object v3
 
-    const-string v4, "/chroot-distro.sh command debian \"export DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/tmp/gbos-run XKB_CONFIG_ROOT=/usr/share/X11/xkb GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/freedreno_icd.json; exec ttyd -p "
+    const-string v4, "/chroot-distro.sh command debian \"export DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/tmp/gbos-run XKB_CONFIG_ROOT=/usr/share/X11/xkb GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/freedreno_icd.json; exec ttyd -i 0.0.0.0 -p "
 
     invoke-static {v3, v4}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
@@ -3358,7 +3610,7 @@
 
     new-instance v2, Ljava/lang/StringBuilder;
 
-    const-string v3, "export HOME=/root DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/freedreno_icd.json; exec /usr/bin/ttyd -p "
+    const-string v3, "export HOME=/root DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/freedreno_icd.json; exec /usr/bin/ttyd -i 0.0.0.0 -p "
 
     invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
@@ -3502,7 +3754,7 @@
 
     new-instance v2, Ljava/lang/StringBuilder;
 
-    const-string v3, "CHROOT_DISTRO_PATH=/data/local/chroot-distro unshare -m /system/bin/sh -c 'mount --make-rprivate / || mount -o remount,private /; echo make_private_rc=$?; /system/bin/sh "
+    const-string v3, "CHROOT_DISTRO_PATH=/data/local/tmp/chroovm unshare -m /system/bin/sh -c 'mount --make-rprivate / || mount -o remount,private /; echo make_private_rc=$?; umount /data/local/tmp/chroovm/debian/DONOTTOUCHTHIS 2>/dev/null; echo DONOTTOUCHTHIS_umount_rc=$?; /system/bin/sh "
 
     invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
@@ -3510,7 +3762,7 @@
 
     move-result-object v3
 
-    const-string v4, "/chroot-distro.sh unmount debian 2>/dev/null; umount /data/local/chroot-distro/debian/run /data/local/chroot-distro/debian/dev/pts /data/local/chroot-distro/debian/proc /data/local/chroot-distro/debian/sys /data/local/chroot-distro/debian/dev 2>/dev/null; true'"
+    const-string v4, "/chroot-distro.sh unmount debian 2>/dev/null; umount /data/local/tmp/chroovm/debian/run /data/local/tmp/chroovm/debian/dev/pts /data/local/tmp/chroovm/debian/proc /data/local/tmp/chroovm/debian/sys /data/local/tmp/chroovm/debian/dev 2>/dev/null; true'"
 
     invoke-static {v3, v4}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 

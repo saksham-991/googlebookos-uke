@@ -20,14 +20,12 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Download pinned rootfs + proot release assets (sha-asserted)
+      - name: Fetch pinned proot release assets (sha-asserted); rootfs NOT bundled in APK (fetched at first run from terminal-assets-v1 to /data/local/tmp/chroovm)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
           # MIGRATION: pins repinned to terminal-assets-v1 in googlebookos-uke (was gbos-terminal-build build-49160246438-rootfs-arm64 / build-49179881586-proot; digests unchanged, see terminal/README.md)
-          gh release download terminal-assets-v1 --repo ${{ github.repository }} --pattern rootfs-arm64.tar.gz --dir apk-tree/assets
-          echo "ae4a48ebfeda28065a7c3768c9fbba150f28e5d5e6a68b979f1f794a23d2eaf8  apk-tree/assets/rootfs-arm64.tar.gz" | sha256sum -c -
           gh release download terminal-assets-v1 --repo ${{ github.repository }} --pattern proot-arm64 --dir /tmp/prootdl
           cp /tmp/prootdl/proot-arm64 apk-tree/lib/arm64-v8a/libproot.so
           echo "bc76d929bffc18ecccaa454af8cd1c6e899e895d7494fb58227ac43e13afe2f2  apk-tree/lib/arm64-v8a/libproot.so" | sha256sum -c -
@@ -38,7 +36,7 @@ jobs:
           # pin updated after owner-ordered isolation edit (3636100: guest shares only /sdcard/Download).
           # prior upstream-pinned script sha: ae3315cf33a92e5d566a13ff1d91a877ca779eb624a83056412ae446e7cf88d7 (v2.1.0)
           echo "4acc63fbfdb82bdaae5c705b107db5e7250df6ffb7aaebf6b7e1d16021772e3a  apk-tree/assets/chroot-distro.sh" | sha256sum -c -
-          ls -lh apk-tree/assets/rootfs-arm64.tar.gz apk-tree/lib/arm64-v8a/
+          ls -lh apk-tree/assets/chroot-distro.sh apk-tree/lib/arm64-v8a/
 
       - name: Download apktool 3.0.3
         run: |
