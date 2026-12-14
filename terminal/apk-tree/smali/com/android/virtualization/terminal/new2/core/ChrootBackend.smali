@@ -21,6 +21,7 @@
 .field public static memMib:I
 .field public static displayFrameSeen:Z
 .field public static displaySurfaceRequested:Z
+.field public static displayActivityId:J
 .field public static progressFlow:Lkotlinx/coroutines/flow/MutableStateFlow;
 .field public static lastDigest:Ljava/lang/String;
 
@@ -3436,6 +3437,24 @@
     const/4 v4, 0x0
 
     sput-boolean v4, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->displaySurfaceRequested:Z
+    const-string v0, "pkill -9 -f '[w]eston'; pkill -9 -f '[X]wayland'; pkill -9 -f '[x]fce4-session'; pkill -9 -f '[x]fwm4'; echo display-preclean-done"
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->suOut(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_preclean_done
+
+    const-string v1, "startDisplayRoot: preclean: "
+
+    invoke-static {v1, v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    :cond_preclean_done
+
 
 
     invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->westonSize()[I
@@ -3520,7 +3539,7 @@
 
     invoke-direct {v1, v0}, Ljava/io/File;-><init>(Ljava/lang/String;)V
 
-    const/16 v0, 0x3c
+    const/16 v0, 0xb4
 
     invoke-static {v1, v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->waitFile(Ljava/io/File;I)Z
 
@@ -3540,6 +3559,18 @@
     const-string v0, "startStackRoot: weston socket timeout, falling back to direct Xwayland on bridge"
 
     invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+    const-string v0, "pkill -9 -f '[b]ackend=wayland'; echo weston-killed-after-timeout"
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->suOut(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_wkill_done
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    :cond_wkill_done
+
 
     const-string v1, "wayland-0"
 
@@ -3619,7 +3650,27 @@
     return-void
 
     :goto_2
-    const-string v0, "nohup chroot /data/local/tmp/chroovm/debian /usr/bin/env HOME=/root PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin DISPLAY=:0 XDG_RUNTIME_DIR=/tmp/gbos-run WAYLAND_DISPLAY=wayland-0 XKB_CONFIG_ROOT=/usr/share/X11/xkb GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0 /usr/bin/dbus-run-session /usr/bin/xfce4-session > "
+    move-object v2, v1
+
+    const-string v0, "nohup chroot /data/local/tmp/chroovm/debian /usr/bin/env HOME=/root PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin DISPLAY=:0 XDG_RUNTIME_DIR=/tmp/gbos-run WAYLAND_DISPLAY="
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    const-string v0, " XKB_CONFIG_ROOT=/usr/share/X11/xkb GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0 /usr/bin/dbus-run-session /usr/bin/xfce4-session > "
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
 
     invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->filesDir()Ljava/lang/String;
 
@@ -3638,6 +3689,7 @@
     invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->suSpawn(Ljava/lang/String;)Ljava/lang/Process;
 
     move-result-object v0
+
 
     const-string v0, "DISPLAY-UP"
     invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
@@ -3839,7 +3891,7 @@
     # --make-rprivate right after prevents propagation leaks to host. The rbind
     # snapshot includes a copy of the rootfs path itself (no loop-bind created).
     # Mount lives/dies with the ttyd namespace; failures log to ttyd.log, ttyd still execs.
-    const-string v3, "CHROOT_DISTRO_PATH=/data/local/tmp/chroovm unshare -m /system/bin/sh -c 'mount --make-rprivate / || mount -o remount,private /; echo make_private_rc=$?; T=/data/local/tmp/chroovm/debian/DONOTTOUCHTHIS; mkdir -p $T; chmod 755 $T; mount --rbind / $T; echo DONOTTOUCHTHIS_rbind_rc=$?; mount --make-rprivate $T 2>/dev/null || mount -o remount,private $T; echo DONOTTOUCHTHIS_priv_rc=$?; mount --make-rprivate $T/storage 2>/dev/null || mount -o remount,private $T/storage 2>/dev/null; echo DONOTTOUCHTHIS_storage_priv_rc=$?; ls $T; ls $T/storage/emulated/0 2>&1 | head -5; readlink -f $T/sdcard; R=/data/local/tmp/chroovm/debian/etc/resolv.conf; if [ -f /etc/resolv.conf ]; then cp /etc/resolv.conf $R; echo dns_src=host_rc=$?; else { echo nameserver 8.8.8.8; echo nameserver 1.1.1.1; } > $R; echo dns_src=fallback_written; fi; echo resolv.conf_written:; head -3 $R; S=$(readlink -f /sdcard); D=/data/local/tmp/chroovm/debian/sdcard; if [ -L $D ] || [ ! -d $D ]; then rm -rf $D; mkdir -p $D; fi; mount --bind $S $D; echo sdcard_bind_rc=$? src=$S; mount --make-rprivate $D 2>/dev/null || mount -o remount,private $D 2>/dev/null; echo sdcard_priv_rc=$?; ls $D; B=/data/local/tmp/chroovm/debian/usr/local/bin/gbos-devbind.sh; mkdir -p /data/local/tmp/chroovm/debian/usr/local/bin; { echo touch /dev/kgsl-3d0; echo mount --bind /DONOTTOUCHTHIS/dev/kgsl-3d0 /dev/kgsl-3d0; echo ls -lZ /dev/kgsl-3d0; echo mkdir -p /dev/dri; echo mount --bind /DONOTTOUCHTHIS/dev/dri /dev/dri; echo ls -lZ /dev/dri; } > $B; chmod 755 $B; echo devbind_written; P=/data/local/tmp/chroovm/debian/etc/profile.d/gbos-mesa.sh; mkdir -p /data/local/tmp/chroovm/debian/etc/profile.d; if [ -f /data/local/tmp/chroovm/debian/opt/mesa-freedreno/share/vulkan/icd.d/freedreno_icd.aarch64.json ]; then { echo export VK_ICD_FILENAMES=/opt/mesa-freedreno/share/vulkan/icd.d/freedreno_icd.aarch64.json; echo export LD_LIBRARY_PATH=/opt/mesa-freedreno/lib/aarch64-linux-gnu; echo export LIBGL_DRIVERS_PATH=/opt/mesa-freedreno/lib/aarch64-linux-gnu/dri; echo export MESA_LOADER_DRIVER_OVERRIDE=kgsl; } > $P; echo mesa-env-written; else echo mesa-absent-no-env; fi; exec /system/bin/sh "
+    const-string v3, "CHROOT_DISTRO_PATH=/data/local/tmp/chroovm unshare -m /system/bin/sh -c 'mount --make-rprivate / || mount -o remount,private /; echo make_private_rc=$?; T=/data/local/tmp/chroovm/debian/DONOTTOUCHTHIS; mkdir -p $T; chmod 755 $T; mount --rbind / $T; echo DONOTTOUCHTHIS_rbind_rc=$?; mount --make-rprivate $T 2>/dev/null || mount -o remount,private $T; echo DONOTTOUCHTHIS_priv_rc=$?; mount --make-rprivate $T/storage 2>/dev/null || mount -o remount,private $T/storage 2>/dev/null; echo DONOTTOUCHTHIS_storage_priv_rc=$?; ls $T; ls $T/storage/emulated/0 2>&1 | head -5; readlink -f $T/sdcard; R=/data/local/tmp/chroovm/debian/etc/resolv.conf; if [ -s $R ]; then echo dns_keep_existing; elif [ -f /etc/resolv.conf ] && ! grep -q 127.0.0.1 /etc/resolv.conf; then cp -L /etc/resolv.conf $R; echo dns_src=host_rc=$?; else { echo nameserver 8.8.8.8; echo nameserver 1.1.1.1; } > $R; echo dns_src=fallback_written; fi; echo resolv.conf_written:; head -3 $R; S=$(readlink -f /sdcard); D=/data/local/tmp/chroovm/debian/sdcard; if [ -L $D ] || [ ! -d $D ]; then rm -rf $D; mkdir -p $D; fi; mount --bind $S $D; echo sdcard_bind_rc=$? src=$S; mount --make-rprivate $D 2>/dev/null || mount -o remount,private $D 2>/dev/null; echo sdcard_priv_rc=$?; ls $D; B=/data/local/tmp/chroovm/debian/usr/local/bin/gbos-devbind.sh; mkdir -p /data/local/tmp/chroovm/debian/usr/local/bin; { echo touch /dev/kgsl-3d0; echo mount --bind /DONOTTOUCHTHIS/dev/kgsl-3d0 /dev/kgsl-3d0; echo ls -lZ /dev/kgsl-3d0; echo mkdir -p /dev/dri; echo mount --bind /DONOTTOUCHTHIS/dev/dri /dev/dri; echo ls -lZ /dev/dri; } > $B; chmod 755 $B; echo devbind_written; P=/data/local/tmp/chroovm/debian/etc/profile.d/gbos-mesa.sh; mkdir -p /data/local/tmp/chroovm/debian/etc/profile.d; if [ -f /data/local/tmp/chroovm/debian/opt/mesa-freedreno/share/vulkan/icd.d/freedreno_icd.aarch64.json ]; then { echo export VK_ICD_FILENAMES=/opt/mesa-freedreno/share/vulkan/icd.d/freedreno_icd.aarch64.json; echo export LD_LIBRARY_PATH=/opt/mesa-freedreno/lib/aarch64-linux-gnu; echo export LIBGL_DRIVERS_PATH=/opt/mesa-freedreno/lib/aarch64-linux-gnu/dri; echo export MESA_LOADER_DRIVER_OVERRIDE=kgsl; } > $P; echo mesa-env-written; else echo mesa-absent-no-env; fi; exec /system/bin/sh "
 
     invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
@@ -3847,7 +3899,7 @@
 
     move-result-object v3
 
-    const-string v4, "/chroot-distro.sh command debian \"export DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/tmp/gbos-run XKB_CONFIG_ROOT=/usr/share/X11/xkb GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/freedreno_icd.json; ulimit -v "
+    const-string v4, "/chroot-distro.sh command debian \"export DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/tmp/gbos-run XKB_CONFIG_ROOT=/usr/share/X11/xkb GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0; ulimit -v "
 
     invoke-static {v3, v4}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
@@ -3914,6 +3966,24 @@
     move-result v0
 
     if-eqz v0, :cond_3
+    const-string v0, "for p in $(pidof ttyd); do echo $p > /sys/fs/cgroup/gbos-term/cgroup.procs 2>/dev/null; done; cat /sys/fs/cgroup/gbos-term/memory.max 2>/dev/null; echo gbos-memplace_done"
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->suOut(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_mplace_done
+
+    const-string v1, "startStackRoot: memcap place: "
+
+    invoke-static {v1, v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
+
+    :cond_mplace_done
+
 
     const-string v0, "root"
 
@@ -3934,23 +4004,6 @@
     invoke-direct {v3, v2}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
 
     invoke-virtual {v3}, Ljava/lang/Thread;->start()V
-    const-string v0, "for p in $(pidof ttyd); do echo $p > /sys/fs/cgroup/gbos-term/cgroup.procs 2>/dev/null; done; cat /sys/fs/cgroup/gbos-term/memory.max 2>/dev/null; echo gbos-memplace_done"
-
-    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->suOut(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    if-eqz v0, :cond_mplace_done
-
-    const-string v1, "startStackRoot: memcap place: "
-
-    invoke-static {v1, v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->join2(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
-
-    :cond_mplace_done
 
 
     const/4 v0, 0x1
@@ -4114,7 +4167,7 @@
 
     new-instance v2, Ljava/lang/StringBuilder;
 
-    const-string v3, "export HOME=/root DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/freedreno_icd.json; exec /usr/bin/ttyd -i 0.0.0.0 -p "
+    const-string v3, "export HOME=/root DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run GALLIUM_DRIVER=freedreno LIBGL_ALWAYS_SOFTWARE=0; exec /usr/bin/ttyd -i 0.0.0.0 -p "
 
     invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 

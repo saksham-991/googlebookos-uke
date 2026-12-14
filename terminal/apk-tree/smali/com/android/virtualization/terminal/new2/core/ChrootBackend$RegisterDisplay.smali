@@ -21,6 +21,16 @@
     .locals 4
 
     :try_start_0
+    invoke-static {}, Lcom/android/virtualization/terminal/Application;->access$getNextSurfaceRequestId$cp()Ljava/util/concurrent/atomic/AtomicLong;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/util/concurrent/atomic/AtomicLong;->getAndIncrement()J
+
+    move-result-wide v2
+
+    sput-wide v2, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->displayActivityId:J
+
     invoke-static {}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->ctx()Landroid/content/Context;
 
     move-result-object v0
@@ -35,11 +45,21 @@
 
     invoke-direct {v1}, Lcom/android/virtualization/terminal/WaylandActivity;-><init>()V
 
-    const-wide/16 v2, 0x1
-
     invoke-virtual {v0, v2, v3, v1}, Lcom/android/virtualization/terminal/Application;->registerWaylandActivity(JLcom/android/virtualization/terminal/WaylandActivity;)V
 
-    const-string v0, "publishRunning: registered WaylandActivity id=1"
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    const-string v1, "publishRunning: registered WaylandActivity id="
+
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0, v2, v3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
 
     invoke-static {v0}, Lcom/android/virtualization/terminal/new2/core/ChrootBackend;->logE(Ljava/lang/String;)V
     :try_end_0
